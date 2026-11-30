@@ -91,7 +91,8 @@ import type { AdminUserResponse, ModuleRole } from "@/services/userService";
 type Tab = "overview" | "subscriptions" | "expiring" | "invoices" | "offers" | "promo" | "vouchers";
 const PAGE_SIZE = 25;
 const SUB_STATUSES: BillingSubscriptionStatus[] = ["PENDING", "ACTIVE", "PAST_DUE", "CANCELED", "EXPIRED"];
-// D-ESS-07 (JP 30/11) — source ESSAI (essai Caleb d'un an) filtrable comme les autres.
+// D-ESS-07 (JP 30/11) — source ESSAI (essai d'un an) filtrable comme les autres.
+// D-ESS-18 (JP 30/11) — le même filtre couvre l'ESSAI Caleb, l'ESSAI de ville (Néhémie) et l'ESSAI Josué.
 const SOURCES: BillingSource[] = ["STRIPE", "MANUEL", "VOUCHER", "ESSAI"];
 /** D-OFF-08 (JP 27/10) — quantité maximale d'un lot de vouchers. */
 const VOUCHER_MAX_QUANTITY = 500;
@@ -459,7 +460,8 @@ function OverviewTab({ onOpenReference }: { onOpenReference: (ref: string) => vo
               { label: t("billing.overview.citiesManual"), render: (p: AdminPlanCount) => p.manualEntitled },
               // D-OFF-08 (JP 27/10) — abonnements ouverts par un code voucher, comptés à part par le serveur.
               { label: t("billing.overview.citiesVoucher"), render: (p: AdminPlanCount) => p.voucherEntitled ?? 0 },
-              // D-ESS-07 (JP 30/11) — essais Caleb d'un an ouvrant droit (`trialEntitled`, absent = 0), comptés au total.
+              // D-ESS-07 (JP 30/11) — essais d'un an ouvrant droit (`trialEntitled`, absent = 0), comptés au total.
+              // D-ESS-18 (JP 30/11) — chaque formule compte les siens (Caleb, Néhémie par ville, Josué).
               { label: t("billing.overview.citiesTrial"), render: (p: AdminPlanCount) => p.trialEntitled ?? 0 },
               { label: t("billing.overview.citiesTotal"), render: (p: AdminPlanCount) => <strong>{p.stripeEntitled + p.manualEntitled + (p.voucherEntitled ?? 0) + (p.trialEntitled ?? 0)}</strong> },
             ]}
@@ -935,8 +937,10 @@ function SubscriptionDrawer({ id, onClose }: { id: string; onClose: () => void }
   // (`/cancel`) un VOUCHER comme un MANUEL (`isWithoutStripe`, E-18) ; le tiroir propose donc « Prolonger » et
   // « Mettre fin » comme pour un MANUEL, cohérent avec l'onglet « Expirent bientôt » (RG-BER-34).
   const isVoucher = s?.source === "VOUCHER";
-  // D-ESS-07 (JP 30/11) — ESSAI (année offerte Caleb) : tiroir d'un MANUEL (« Prolonger », « Mettre fin »,
+  // D-ESS-07 (JP 30/11) — ESSAI (année offerte) : tiroir d'un MANUEL (« Prolonger », « Mettre fin »,
   // ni bloc Stripe ni adresse), prix « Offert ». Le serveur le traite par `isWithoutStripe`.
+  // D-ESS-18 (JP 30/11) — Caleb, Néhémie ou Josué : un ESSAI de ville montre « Ville » (plan LOCALITY) et le
+  // « Payeur » = l'activateur ; un ESSAI Josué montre le bénéficiaire (plan USER). Aucune création d'essai ici.
   const isTrial = s?.source === "ESSAI";
   const offStripe = isManual || isVoucher || isTrial;
   // Même règle que le serveur (contrat §12, ABO2) : CANCELED, EXPIRED ou sans abonnement Stripe (PENDING)

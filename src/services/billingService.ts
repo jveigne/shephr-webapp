@@ -41,6 +41,8 @@ export const BILLING_CURRENCIES: BillingCurrency[] = ["EUR", "USD"];
  * (jusqu'à `manualEndDate` incluse), aucune facture, aucun Stripe.
  * D-ESS-06 (JP 30/11) — `ESSAI` : année offerte de l'offre Caleb, activée en un clic par le dirigeant (web / mobile),
  * jamais créée au back-office (D-ESS-07) ; règles d'un MANUEL (fin `manualEndDate` incluse), prix 0, aucune facture.
+ * D-ESS-14 (JP 30/11) — ESSAI Caleb, Néhémie (une ville : `localityId` renseigné, payeur = l'activateur) ou Josué
+ * (plan personnel `SUIVI_NATIONAL`, sans ville) ; mêmes règles pour les trois, jamais créé au back-office (D-ESS-18).
  * Mirrors com.excellence.back.billing.BillingSubscription.Source.
  */
 export type BillingSource = "STRIPE" | "MANUEL" | "VOUCHER" | "ESSAI";
@@ -140,7 +142,10 @@ export interface AdminPlanCount {
   manualEntitled: number;
   /** D-OFF-08 (JP 27/10) — abonnements `VOUCHER` ouvrant droit. Facultatif : absent d'un serveur antérieur au lot. */
   voucherEntitled?: number;
-  /** D-ESS-07 (JP 30/11) — essais ESSAI ouvrant droit. Facultatif : absent d'un serveur antérieur au lot. */
+  /**
+   * D-ESS-07 (JP 30/11) — essais ESSAI ouvrant droit. Facultatif : absent d'un serveur antérieur au lot.
+   * D-ESS-18 (JP 30/11) — ESSAI Caleb, Néhémie (ville) ou Josué : chaque ligne de plan compte ses propres essais.
+   */
   trialEntitled?: number;
 }
 
@@ -332,7 +337,10 @@ export interface AdminExpiringSubscription {
   endDate: string;
   /** `endDate − aujourd'hui` (Europe/Paris) ; 0 = dernier jour. */
   daysLeft: number;
-  /** RG-BER-34 — source MANUEL ou VOUCHER : « Prolonger » = `patchBillingSubscription(id, { manualEndDate })`. */
+  /**
+   * RG-BER-34 — source MANUEL ou VOUCHER : « Prolonger » = `patchBillingSubscription(id, { manualEndDate })`.
+   * D-ESS-18 (JP 30/11) — un ESSAI (Caleb, Néhémie de ville ou Josué) aussi, calculé par le serveur (`isWithoutStripe`).
+   */
   extendable: boolean;
   /** D-BER-05 — Instant du rappel J-7 envoyé pour (abonnement, `endDate`), sinon null. */
   reminderSentAt: string | null;

@@ -1388,7 +1388,7 @@
       "PERSONAL_PLAN_LOCALITY_FORBIDDEN": "A personal leader plan cannot target a city.",
       "BILLING_USER_REQUIRED": "Choose the beneficiary leader.",
       "VOUCHER_NOT_FOUND": "Unknown code.",
-      "TRIAL_ALREADY_USED": "The free year has already been used for this account.",
+      "TRIAL_ALREADY_USED": "The free year has already been used.",
       "VOUCHER_ALREADY_USED": "This code has already been used.",
       "VOUCHER_REVOKED": "This code has been revoked.",
       "VOUCHER_EXPIRED": "This code's deadline has passed.",
