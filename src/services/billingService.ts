@@ -39,8 +39,11 @@ export const BILLING_CURRENCIES: BillingCurrency[] = ["EUR", "USD"];
  * D-ABO-20 (JP 27/10) — `STRIPE` (caisse web) ou `MANUEL` (activé au back-office, RG-ABO-29, aucune facture).
  * D-OFF-08 (JP 27/10) — `VOUCHER` : ouvert ou prolongé par un code saisi sur le web ; droits d'un MANUEL
  * (jusqu'à `manualEndDate` incluse), aucune facture, aucun Stripe.
+ * D-ESS-06 (JP 30/11) — `ESSAI` : année offerte de l'offre Caleb, activée en un clic par le dirigeant (web / mobile),
+ * jamais créée au back-office (D-ESS-07) ; règles d'un MANUEL (fin `manualEndDate` incluse), prix 0, aucune facture.
+ * Mirrors com.excellence.back.billing.BillingSubscription.Source.
  */
-export type BillingSource = "STRIPE" | "MANUEL" | "VOUCHER";
+export type BillingSource = "STRIPE" | "MANUEL" | "VOUCHER" | "ESSAI";
 /**
  * D-ABO-31 (JP 27/10) — portée d'un plan : `LOCALITY` = ville couverte ; `USER` = personnelle (le payeur seul).
  * Choisie à la création de l'offre, immuable. null = offre sans plan.
@@ -137,6 +140,8 @@ export interface AdminPlanCount {
   manualEntitled: number;
   /** D-OFF-08 (JP 27/10) — abonnements `VOUCHER` ouvrant droit. Facultatif : absent d'un serveur antérieur au lot. */
   voucherEntitled?: number;
+  /** D-ESS-07 (JP 30/11) — essais ESSAI ouvrant droit. Facultatif : absent d'un serveur antérieur au lot. */
+  trialEntitled?: number;
 }
 
 // Mirrors com.excellence.back.billing.BillingDtos.AdminOffer

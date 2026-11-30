@@ -1192,6 +1192,7 @@
       "citiesStripe": "Subscriptions (Stripe)",
       "citiesManual": "Subscriptions (manual)",
       "citiesVoucher": "Subscriptions (code)",
+      "citiesTrial": "1-year trials",
       "citiesTotal": "Total subscriptions",
       "mrrHint": "“Combined recurring prices”: sum of the prices of active or past-due subscriptions paid online (manual activations and codes excluded), annual plans brought back to a monthly amount (÷ 12). This is not collected monthly revenue.",
       "mrrIn": "Combined recurring prices ({{currency}})",
@@ -1209,6 +1210,7 @@
       "offer": "Offer",
       "price": "Price",
       "listPrice": "List price",
+      "trialPrice": "Free",
       "discount": "Discount",
       "nextDue": "Next due date",
       "createdAt": "Created",
@@ -1386,6 +1388,7 @@
       "PERSONAL_PLAN_LOCALITY_FORBIDDEN": "A personal leader plan cannot target a city.",
       "BILLING_USER_REQUIRED": "Choose the beneficiary leader.",
       "VOUCHER_NOT_FOUND": "Unknown code.",
+      "TRIAL_ALREADY_USED": "The free year has already been used for this account.",
       "VOUCHER_ALREADY_USED": "This code has already been used.",
       "VOUCHER_REVOKED": "This code has been revoked.",
       "VOUCHER_EXPIRED": "This code's deadline has passed.",
@@ -1398,7 +1401,8 @@
     "source": {
       "STRIPE": "Stripe",
       "MANUEL": "Manual",
-      "VOUCHER": "Voucher"
+      "VOUCHER": "Voucher",
+      "ESSAI": "1-year trial"
     },
     "blockers": {
       "title": "To save:",
@@ -1454,6 +1458,8 @@
       "endedToast": "Manual activation ended",
       "endTitleVoucher": "End the voucher subscription",
       "endedToastVoucher": "Voucher subscription ended",
+      "endTitleTrial": "End the 1-year trial",
+      "endedToastTrial": "1-year trial ended.",
       "endBodyCanceled": "Entitlements run until {{date}} inclusive; “Immediately” closes them right away.",
       "subUser": "No online payment (bank transfer, agreement): no invoice is issued. Personal plan: the chosen leader gets their hierarchy statistics until the end date, inclusive.",
       "leader": "Beneficiary leader",

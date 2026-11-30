@@ -1192,6 +1192,7 @@
       "citiesStripe": "Abonnements (Stripe)",
       "citiesManual": "Abonnements (manuel)",
       "citiesVoucher": "Abonnements (code)",
+      "citiesTrial": "Essais 1 an",
       "citiesTotal": "Total des abonnements",
       "mrrHint": "« Prix récurrents cumulés » : somme des prix des abonnements payés en ligne actifs ou impayés (activations manuelles et codes exclus), formules annuelles ramenées au mois (÷ 12). Ce n'est pas un revenu mensuel encaissé.",
       "mrrIn": "Prix récurrents cumulés ({{currency}})",
@@ -1209,6 +1210,7 @@
       "offer": "Offre",
       "price": "Prix",
       "listPrice": "Prix catalogue",
+      "trialPrice": "Offert",
       "discount": "Remise",
       "nextDue": "Prochaine échéance",
       "createdAt": "Créé le",
@@ -1386,6 +1388,7 @@
       "PERSONAL_PLAN_LOCALITY_FORBIDDEN": "Une formule personnelle de dirigeant ne porte pas de ville.",
       "BILLING_USER_REQUIRED": "Choisissez le dirigeant bénéficiaire.",
       "VOUCHER_NOT_FOUND": "Code inconnu.",
+      "TRIAL_ALREADY_USED": "L'année offerte a déjà été utilisée pour ce compte.",
       "VOUCHER_ALREADY_USED": "Ce code a déjà été utilisé.",
       "VOUCHER_REVOKED": "Ce code a été révoqué.",
       "VOUCHER_EXPIRED": "La date limite de ce code est passée.",
@@ -1398,7 +1401,8 @@
     "source": {
       "STRIPE": "Stripe",
       "MANUEL": "Manuel",
-      "VOUCHER": "Voucher"
+      "VOUCHER": "Voucher",
+      "ESSAI": "Essai 1 an"
     },
     "blockers": {
       "title": "Pour enregistrer :",
@@ -1454,6 +1458,8 @@
       "endedToast": "Activation manuelle terminée",
       "endTitleVoucher": "Mettre fin à l'abonnement ouvert par un voucher",
       "endedToastVoucher": "Abonnement voucher terminé",
+      "endTitleTrial": "Mettre fin à l'essai 1 an",
+      "endedToastTrial": "Essai 1 an clos.",
       "endBodyCanceled": "Les droits courent jusqu'au {{date}} inclus ; « Immédiatement » les ferme tout de suite.",
       "subUser": "Sans paiement en ligne (virement, accord) : aucune facture n'est émise. Formule personnelle : le dirigeant choisi accède aux statistiques de sa hiérarchie jusqu'à la date de fin incluse.",
       "leader": "Dirigeant bénéficiaire",

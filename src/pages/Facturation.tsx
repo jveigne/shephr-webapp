@@ -91,7 +91,8 @@ import type { AdminUserResponse, ModuleRole } from "@/services/userService";
 type Tab = "overview" | "subscriptions" | "expiring" | "invoices" | "offers" | "promo" | "vouchers";
 const PAGE_SIZE = 25;
 const SUB_STATUSES: BillingSubscriptionStatus[] = ["PENDING", "ACTIVE", "PAST_DUE", "CANCELED", "EXPIRED"];
-const SOURCES: BillingSource[] = ["STRIPE", "MANUEL", "VOUCHER"];
+// D-ESS-07 (JP 30/11) — source ESSAI (essai Caleb d'un an) filtrable comme les autres.
+const SOURCES: BillingSource[] = ["STRIPE", "MANUEL", "VOUCHER", "ESSAI"];
 /** D-OFF-08 (JP 27/10) — quantité maximale d'un lot de vouchers. */
 const VOUCHER_MAX_QUANTITY = 500;
 /** = `BillingVoucherBatch.MAX_DURATION_DAYS` (CHECK duration_days BETWEEN 1 AND 3660). */
@@ -199,11 +200,12 @@ function minExtendDate(currentEnd: string | null | undefined, today: string): st
  * D-OFF-08 (JP 27/10) — un VOUCHER suit les règles d'un MANUEL (droit jusqu'à `manualEndDate` incluse, ni Stripe
  * ni facture) : « hors Stripe » = MANUEL ou VOUCHER.
  */
+// D-ESS-06 (JP 30/11) — un ESSAI suit aussi les règles d'un MANUEL (`isWithoutStripe` côté serveur).
 function isOffStripe(source: BillingSource): boolean {
-  return source === "MANUEL" || source === "VOUCHER";
+  return source === "MANUEL" || source === "VOUCHER" || source === "ESSAI";
 }
 
-/** Échéance affichée : `manualEndDate` pour un MANUEL / VOUCHER, sinon `currentPeriodEnd`. */
+/** Échéance affichée : `manualEndDate` pour un MANUEL / VOUCHER / ESSAI, sinon `currentPeriodEnd`. */
 function dueLabel(s: Pick<AdminSubscription, "source" | "manualEndDate" | "currentPeriodEnd">, locale: string): string {
   return isOffStripe(s.source) ? fmtDay(s.manualEndDate, locale) : fmtDate(s.currentPeriodEnd, locale);
 }
@@ -318,7 +320,8 @@ function ScopeBadge({ scope }: { scope: PlanScope | null }) {
 
 function SourceBadge({ source }: { source: BillingSource }) {
   const { t } = useTranslation();
-  return <Badge tone={source === "MANUEL" ? "earth" : source === "VOUCHER" ? "green" : "gray"}>{t(`billing.source.${source}`)}</Badge>;
+  // D-ESS-07 (JP 30/11) — ESSAI : ton « green » comme un VOUCHER (contrat 30/11 §9.3), libellé « Essai 1 an ».
+  return <Badge tone={source === "MANUEL" ? "earth" : source === "VOUCHER" || source === "ESSAI" ? "green" : "gray"}>{t(`billing.source.${source}`)}</Badge>;
 }
 
 function useDownload() {
@@ -456,7 +459,9 @@ function OverviewTab({ onOpenReference }: { onOpenReference: (ref: string) => vo
               { label: t("billing.overview.citiesManual"), render: (p: AdminPlanCount) => p.manualEntitled },
               // D-OFF-08 (JP 27/10) — abonnements ouverts par un code voucher, comptés à part par le serveur.
               { label: t("billing.overview.citiesVoucher"), render: (p: AdminPlanCount) => p.voucherEntitled ?? 0 },
-              { label: t("billing.overview.citiesTotal"), render: (p: AdminPlanCount) => <strong>{p.stripeEntitled + p.manualEntitled + (p.voucherEntitled ?? 0)}</strong> },
+              // D-ESS-07 (JP 30/11) — essais Caleb d'un an ouvrant droit (`trialEntitled`, absent = 0), comptés au total.
+              { label: t("billing.overview.citiesTrial"), render: (p: AdminPlanCount) => p.trialEntitled ?? 0 },
+              { label: t("billing.overview.citiesTotal"), render: (p: AdminPlanCount) => <strong>{p.stripeEntitled + p.manualEntitled + (p.voucherEntitled ?? 0) + (p.trialEntitled ?? 0)}</strong> },
             ]}
           />
         )}
@@ -631,14 +636,16 @@ function SubscriptionsTab({ initialSearch }: { initialSearch: string }) {
                 ),
               },
               { label: t("billing.subs.source"), render: (s: AdminSubscription) => <SourceBadge source={s.source} /> },
-              { label: t("billing.subs.period"), render: (s: AdminSubscription) => t(`billing.period.${s.billingPeriod}`) },
+              // RG-ESS-04 (JP 30/11) : la période ANNUAL d'un ESSAI est informative, jamais affichée.
+              { label: t("billing.subs.period"), render: (s: AdminSubscription) => s.source === "ESSAI" ? "—" : t(`billing.period.${s.billingPeriod}`) },
               // D-CUR-06 (JP 28/10) — devise figée de l'abonnement (instantané, RG-CUR-08).
               { label: t("billing.common.currency"), render: (s: AdminSubscription) => <code>{s.currency}</code> },
               {
                 label: t("billing.subs.price"),
                 render: (s: AdminSubscription) => (
                   <span>
-                    {money(s.priceCents, s.currency, locale)} {t(`billing.per.${s.billingPeriod}`)}
+                    {/* D-ESS-06 (JP 30/11) — un ESSAI vaut 0 : « Offert », jamais « 0,00 € / an ». */}
+                    {s.source === "ESSAI" ? t("billing.subs.trialPrice") : <>{money(s.priceCents, s.currency, locale)} {t(`billing.per.${s.billingPeriod}`)}</>}
                     {s.promoCode && <> <Badge tone="earth">{s.promoCode}{s.discountPercent != null ? ` −${s.discountPercent} %` : ""}</Badge></>}
                   </span>
                 ),
@@ -905,7 +912,8 @@ function SubscriptionDrawer({ id, onClose }: { id: string; onClose: () => void }
       setCancelOpen(false);
       if (s && isOffStripe(s.source)) {
         // RG-ABO-29 — MANUEL (et VOUCHER, B-03) : aucun appel Stripe, le statut est posé tout de suite.
-        push({ kind: "ok", title: t(s.source === "VOUCHER" ? "billing.manual.endedToastVoucher" : "billing.manual.endedToast"), msg: "" });
+        // D-ESS-07 (JP 30/11) — ESSAI clos comme un MANUEL, toast dédié.
+        push({ kind: "ok", title: t(s.source === "VOUCHER" ? "billing.manual.endedToastVoucher" : s.source === "ESSAI" ? "billing.manual.endedToastTrial" : "billing.manual.endedToast"), msg: "" });
         return;
       }
       // RG-ABO-08 — le statut final arrive par l'événement Stripe, pas par cette réponse.
@@ -927,7 +935,10 @@ function SubscriptionDrawer({ id, onClose }: { id: string; onClose: () => void }
   // (`/cancel`) un VOUCHER comme un MANUEL (`isWithoutStripe`, E-18) ; le tiroir propose donc « Prolonger » et
   // « Mettre fin » comme pour un MANUEL, cohérent avec l'onglet « Expirent bientôt » (RG-BER-34).
   const isVoucher = s?.source === "VOUCHER";
-  const offStripe = isManual || isVoucher;
+  // D-ESS-07 (JP 30/11) — ESSAI (année offerte Caleb) : tiroir d'un MANUEL (« Prolonger », « Mettre fin »,
+  // ni bloc Stripe ni adresse), prix « Offert ». Le serveur le traite par `isWithoutStripe`.
+  const isTrial = s?.source === "ESSAI";
+  const offStripe = isManual || isVoucher || isTrial;
   // Même règle que le serveur (contrat §12, ABO2) : CANCELED, EXPIRED ou sans abonnement Stripe (PENDING)
   // → 422 BILLING_SUBSCRIPTION_NOT_ACTIVE ; on ne propose donc pas « Résilier » dans ces cas.
   // RG-ABO-29 (JP 27/10) — MANUEL : « Mettre fin » tant qu'il n'est pas EXPIRED ; un CANCELED ne peut plus
@@ -956,10 +967,16 @@ function SubscriptionDrawer({ id, onClose }: { id: string; onClose: () => void }
       [t("billing.subs.entitled"), <EntitledBadge key="e" s={s} />],
     ] as [string, ReactNode][] : []),
     [t("billing.subs.source"), <SourceBadge key="src" source={s.source} />],
-    [t("billing.subs.period"), t(`billing.period.${s.billingPeriod}`)],
-    [t("billing.subs.listPrice"), `${money(s.listPriceCents, s.currency, locale)} ${t(`billing.per.${s.billingPeriod}`)}`],
-    [t("billing.subs.discount"), s.promoCode ? `${s.promoCode}${s.discountPercent != null ? ` (−${s.discountPercent} %)` : ""}` : "—"],
-    [t("billing.subs.price"), `${money(s.priceCents, s.currency, locale)} ${t(`billing.per.${s.billingPeriod}`)}`],
+    ...(isTrial ? [
+      // D-ESS-06 (JP 30/11) — prix 0 et période informative (RG-ESS-04 : jamais affichée) : ni période, ni prix
+      // catalogue, ni remise, seulement « Offert ».
+      [t("billing.subs.price"), t("billing.subs.trialPrice")],
+    ] as [string, ReactNode][] : [
+      [t("billing.subs.period"), t(`billing.period.${s.billingPeriod}`)],
+      [t("billing.subs.listPrice"), `${money(s.listPriceCents, s.currency, locale)} ${t(`billing.per.${s.billingPeriod}`)}`],
+      [t("billing.subs.discount"), s.promoCode ? `${s.promoCode}${s.discountPercent != null ? ` (−${s.discountPercent} %)` : ""}` : "—"],
+      [t("billing.subs.price"), `${money(s.priceCents, s.currency, locale)} ${t(`billing.per.${s.billingPeriod}`)}`],
+    ] as [string, ReactNode][]),
     [t("billing.subs.createdAt"), fmtDateTime(s.createdAt, locale)],
     [t("billing.subs.activatedAt"), fmtDateTime(s.activatedAt, locale)],
     offStripe
@@ -1122,7 +1139,7 @@ function SubscriptionDrawer({ id, onClose }: { id: string; onClose: () => void }
       <Modal
         open={cancelOpen}
         onClose={() => setCancelOpen(false)}
-        title={offStripe ? t(isVoucher ? "billing.manual.endTitleVoucher" : "billing.manual.endTitle") : t("billing.subs.cancelTitle")}
+        title={offStripe ? t(isVoucher ? "billing.manual.endTitleVoucher" : isTrial ? "billing.manual.endTitleTrial" : "billing.manual.endTitle") : t("billing.subs.cancelTitle")}
         sub={s?.reference}
         footer={
           <>
