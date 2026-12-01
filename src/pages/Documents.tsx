@@ -5,6 +5,7 @@ import { Icons } from "@/components/icons";
 import { Badge, Button, Checkbox, Drawer, Field, IconButton, Input, Modal, Select, Table, Toggle, TopBar } from "@/components/primitives";
 import { ScopeTreePicker, type ScopeValue } from "@/components/ScopeTreePicker";
 import { FolderEntry, FolderTreeList, FolderTreePicker } from "@/components/FolderTree";
+import { DocumentMailModal } from "@/components/DocumentMailModal";
 import { buildFolderIndex, folderPath, folderPathLabel, moveBlock, subtreeIds, useFolderLabel, type FolderIndex, type FolderNode } from "@/lib/documentFolders";
 import { useMinistryTree } from "@/hooks/useMinistryTree";
 import { flattenTree } from "@/lib/orgTree";
@@ -16,8 +17,10 @@ import {
   DOCUMENT_FOLDER_MAX_DEPTH,
   DOCUMENT_LANGUAGES,
   DOCUMENT_LIMITS,
+  DOCUMENT_MAIL_MAX_DOCUMENTS,
   DOCUMENT_MAX_BYTES,
   DOCUMENT_STATUSES,
+  canMailDocument,
   createDocument,
   createDocumentCategory,
   deleteDocument,
@@ -228,6 +231,28 @@ export default function DocumentsPage() {
   const [statusFilter, setStatusFilter] = useState<"" | DocumentStatus>("");
   const [search, setSearch] = useState("");
   const q = useDebounced(search);
+  /** Envoi par e-mail — documents cochés (d'un seul ministère : la sélection se vide au changement de ministère). */
+  const [mailSel, setMailSel] = useState<Map<string, AdminDocument>>(() => new Map());
+  const [mailOpen, setMailOpen] = useState(false);
+  /** Toujours cliquable : s'il manque quelque chose, on dit quoi (un bouton désactivé n'a pas de style dans l'app). */
+  const openMail = () => {
+    const why = !ministryId
+      ? t("documents.mail.needsMinistry")
+      : mailSel.size === 0
+        ? t("documents.mail.needsSelection")
+        : mailSel.size > DOCUMENT_MAIL_MAX_DOCUMENTS
+          ? t("documents.mail.tooMany", { max: DOCUMENT_MAIL_MAX_DOCUMENTS })
+          : null;
+    if (why) push({ kind: "error", title: t("documents.mail.button"), msg: why });
+    else setMailOpen(true);
+  };
+  const toggleMail = (d: AdminDocument, on: boolean) =>
+    setMailSel((prev) => {
+      const next = new Map(prev);
+      if (on) next.set(d.id, d);
+      else next.delete(d.id);
+      return next;
+    });
 
   const ministriesQ = useQuery({ queryKey: ["ministries"], queryFn: listMinistries });
   const ministries = useMemo(
@@ -295,6 +320,7 @@ export default function DocumentsPage() {
 
   const changeMinistry = (id: string) => {
     setMinistryId(id);
+    setMailSel(new Map());
     setScopeKey("");
     setFolderSel("ALL");
     setIncludeSub(false);
@@ -615,6 +641,20 @@ export default function DocumentsPage() {
   );
 
   const cols = [
+    ...(ministryId
+      ? [{
+          label: "",
+          style: { width: 1 },
+          render: (d: AdminDocument) =>
+            canMailDocument(d) ? (
+              <span onClick={(e) => e.stopPropagation()} title={t("documents.mail.selectRow")} style={{ display: "inline-flex" }}>
+                <Checkbox checked={mailSel.has(d.id)} onChange={(v) => toggleMail(d, v)} />
+              </span>
+            ) : (
+              <span title={t("documents.mail.needsPublish")} style={{ color: "var(--ink-300)" }}>—</span>
+            ),
+        }]
+      : []),
     {
       label: t("documents.colDocument"),
       render: (d: AdminDocument) => (
@@ -828,6 +868,9 @@ export default function DocumentsPage() {
         crumbs={[t("common.jexcellence"), t("documents.title")]}
         actions={
           <div style={{ display: "flex", gap: 8 }}>
+            <Button variant="secondary" iconL={<Icons.Mail size={15} />} onClick={openMail}>
+              {t("documents.mail.button")}{mailSel.size > 0 ? ` (${mailSel.size})` : ""}
+            </Button>
             <Button variant="secondary" iconL={<Icons.Folder size={15} />} onClick={() => openCatCreate(null)}>{t("documents.folders.newFolder")}</Button>
             <Button variant="primary" iconL={<Icons.Upload size={15} />} onClick={openCreate}>{t("documents.newDocument")}</Button>
           </div>
@@ -995,6 +1038,28 @@ export default function DocumentsPage() {
                     <span>{t("documents.totalsWalls", { count: totals.walls })}</span>
                     <span>{t("documents.totalsInstallClicks", { count: totals.installClicks })}</span>
                     <span>{t("documents.totalsShares", { count: totals.shares })}</span>
+                    {ministryId && (
+                      <span style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
+                        {mailSel.size > 0 && <span style={{ color: "var(--ink-700)" }}>{t("documents.mail.selected", { count: mailSel.size })}</span>}
+                        {mailSel.size > DOCUMENT_MAIL_MAX_DOCUMENTS && (
+                          <span style={errorStyle}>{t("documents.mail.tooMany", { max: DOCUMENT_MAIL_MAX_DOCUMENTS })}</span>
+                        )}
+                        <button
+                          type="button"
+                          style={crumbLink}
+                          onClick={() => setMailSel((prev) => {
+                            const next = new Map(prev);
+                            docs.filter(canMailDocument).forEach((d) => next.set(d.id, d));
+                            return next;
+                          })}
+                        >
+                          {t("documents.mail.selectAll")}
+                        </button>
+                        {mailSel.size > 0 && (
+                          <button type="button" style={crumbLink} onClick={() => setMailSel(new Map())}>{t("documents.mail.clear")}</button>
+                        )}
+                      </span>
+                    )}
                   </div>
                   <Table columns={cols} rows={docs.map((d) => ({ ...d, _key: d.id }))} onRowClick={(d) => setDetail(d)} />
                 </>
@@ -1467,6 +1532,22 @@ export default function DocumentsPage() {
           <p style={{ margin: 0, color: "var(--ink-500)" }}>{t("documents.folders.deleteWarning")}</p>
         )}
       </Modal>
+
+      {/* ---------------- Envoi par e-mail ---------------- */}
+      {mailOpen && ministryId && (
+        <DocumentMailModal
+          open
+          onClose={() => setMailOpen(false)}
+          onSent={() => {
+            setMailOpen(false);
+            setMailSel(new Map());
+          }}
+          ministryId={ministryId}
+          ministryName={ministryName(ministryId)}
+          documents={[...mailSel.values()]}
+          errText={errText}
+        />
+      )}
     </>
   );
 }

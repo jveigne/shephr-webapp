@@ -261,6 +261,8 @@ input, textarea, select { font: inherit; color: inherit; }
 }
 .btn:active { transform: translateY(1px); }
 .btn .ico { display: grid; place-items: center; }
+/* Un bouton désactivé doit SE VOIR désactivé (sinon un clic « ne fait rien » sans explication). */
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
 .btn.primary {
   background: var(--green-800); color: #FBF5E4;

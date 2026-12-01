@@ -284,3 +284,53 @@ export function regenerateDocumentLink(id: string): Promise<AdminDocument> {
 export function deleteDocument(id: string): Promise<void> {
   return apiFetch<void>(`/admin/documents/${id}`, { method: "DELETE" });
 }
+
+// ---------------------------------------------------------------------------------------------
+// Envoi par e-mail — /admin/documents/mail. Destinataires : comptes actifs du ministère dont
+// l'indicatif pays vaut `countryCode` (« +237 ») et l'identifiant (username) est renseigné.
+// AUCUNE pièce jointe : un bouton par document (son titre) vers son lien universel /d/{slug}, qui
+// l'ouvre dans l'application. Seuls les documents publiés et disponibles partent (sinon 422
+// DOC_MAIL_NOT_PUBLISHED).
+// ---------------------------------------------------------------------------------------------
+
+/** Miroir de `documents.mail.max-documents`. */
+export const DOCUMENT_MAIL_MAX_DOCUMENTS = 10;
+/** Indicatif pays, avec ou sans « + ». */
+export const COUNTRY_CODE_RE = /^\+?\d{1,4}$/;
+
+/** Mirrors DocumentMailDtos.DocumentMailRecipientsResponse */
+export interface DocumentMailRecipients {
+  /** Comptes du ministère avec cet indicatif et un identifiant. */
+  matching: number;
+  /** Parmi eux, ceux dont l'identifiant est une adresse e-mail (les seuls qui recevront le message). */
+  reachable: number;
+}
+
+/** Mirrors DocumentMailDtos.SendDocumentsMailRequest */
+export interface SendDocumentsMailRequest {
+  ministryId: string;
+  countryCode: string;
+  documentIds: string[];
+}
+
+/** Mirrors DocumentMailDtos.SendDocumentsMailResponse — 202 : la remise se fait en arrière-plan. */
+export interface SendDocumentsMailResult {
+  recipients: number;
+  skipped: number;
+  /** Titres des documents envoyés. */
+  documents: string[];
+}
+
+export function countDocumentMailRecipients(ministryId: string, countryCode: string): Promise<DocumentMailRecipients> {
+  const p = new URLSearchParams({ ministryId, countryCode });
+  return apiFetch<DocumentMailRecipients>(`/admin/documents/mail/recipients?${p}`);
+}
+
+export function sendDocumentsMail(req: SendDocumentsMailRequest): Promise<SendDocumentsMailResult> {
+  return apiFetch<SendDocumentsMailResult>("/admin/documents/mail", { method: "POST", body: JSON.stringify(req) });
+}
+
+/** Même règle que le backend : un document part s'il a un lien universel (publié et disponible). */
+export function canMailDocument(d: AdminDocument): boolean {
+  return d.status === "PUBLISHED" && d.available && !!d.shareUrl;
+}
