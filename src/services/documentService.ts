@@ -297,6 +297,9 @@ export function deleteDocument(id: string): Promise<void> {
 export const DOCUMENT_MAIL_MAX_DOCUMENTS = 10;
 /** Indicatif pays, avec ou sans « + ». */
 export const COUNTRY_CODE_RE = /^\+?\d{1,4}$/;
+/** Miroirs de DocumentMailDtos.SUBJECT_MAX / MESSAGE_MAX. */
+export const DOCUMENT_MAIL_SUBJECT_MAX = 200;
+export const DOCUMENT_MAIL_MESSAGE_MAX = 5000;
 
 /** Mirrors DocumentMailDtos.DocumentMailRecipientsResponse */
 export interface DocumentMailRecipients {
@@ -311,6 +314,10 @@ export interface SendDocumentsMailRequest {
   ministryId: string;
   countryCode: string;
   documentIds: string[];
+  /** Absent → objet par défaut, dans la langue de chaque destinataire. */
+  subject?: string;
+  /** Absent → texte par défaut. Sinon remplace le texte entre « Bonjour {Nom}, » et les boutons ; lignes vides = paragraphes. */
+  message?: string;
 }
 
 /** Mirrors DocumentMailDtos.SendDocumentsMailResponse — 202 : la remise se fait en arrière-plan. */

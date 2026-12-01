@@ -848,7 +848,12 @@
         "noApp": "Don’t have the Shephr app yet? The link will help you install it."
       },
       "needsPublish": "Publish the document to send it by e-mail.",
-      "needsSelection": "Tick one or more published documents in the list (checkbox at the left of each row)."
+      "needsSelection": "Tick one or more published documents in the list (checkbox at the left of each row).",
+      "subjectLabel": "Subject",
+      "bodyLabel": "Message",
+      "bodyHint": "Placed between “Hello {Name},” (automatic) and the document buttons. A blank line separates paragraphs.",
+      "customHint": "Edited text: sent as is to every recipient, whatever their language.",
+      "resetText": "Back to the default text"
     }
   },
   "audit": {

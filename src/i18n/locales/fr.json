@@ -848,7 +848,12 @@
         "noApp": "Vous n’avez pas encore l’application Shephr ? Le lien vous guidera pour l’installer."
       },
       "needsPublish": "Publiez le document pour pouvoir l'envoyer par e-mail.",
-      "needsSelection": "Cochez un ou plusieurs documents publiés dans la liste (case à gauche de chaque ligne)."
+      "needsSelection": "Cochez un ou plusieurs documents publiés dans la liste (case à gauche de chaque ligne).",
+      "subjectLabel": "Objet",
+      "bodyLabel": "Message",
+      "bodyHint": "Placé entre « Bonjour {Nom}, » (automatique) et les boutons des documents. Une ligne vide sépare deux paragraphes.",
+      "customHint": "Texte modifié : envoyé tel quel à tous les destinataires, quelle que soit leur langue.",
+      "resetText": "Revenir au texte par défaut"
     }
   },
   "audit": {
