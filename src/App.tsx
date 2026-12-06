@@ -20,6 +20,7 @@ import TypesEvenementPage from "@/pages/TypesEvenement";
 import DocumentsPage from "@/pages/Documents";
 import AuditPage from "@/pages/Audit";
 import SupervisionPage from "@/pages/Supervision";
+import TresoriersPage from "@/pages/Tresoriers";
 import SettingsPage from "@/pages/Settings";
 
 const queryClient = new QueryClient();
@@ -65,6 +66,8 @@ export default function App() {
               <Route path="/utilisateurs" element={<Shielded><UtilisateursPage /></Shielded>} />
               {/* D-HIE-08 (JP 28/10) — historique des demandes de supervision, lecture seule (§7.3 du plan Hiérarchie) */}
               <Route path="/supervision" element={<Shielded><SupervisionPage /></Shielded>} />
+              {/* Lot T2 (JP 14/09) — nommer / retirer les trésoriers du module Dons, à toute échelle de l'arbre */}
+              <Route path="/tresoriers" element={<Shielded><TresoriersPage /></Shielded>} />
               <Route path="/abonnements" element={<Shielded><AbonnementsPage /></Shielded>} />
               {/* D-ABO-15 (JP 23/10) — facturation des abonnements payants (§6.3 du plan Abonnements payants) */}
               <Route path="/facturation" element={<Shielded><FacturationPage /></Shielded>} />

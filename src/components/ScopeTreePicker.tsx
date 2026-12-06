@@ -19,14 +19,24 @@ export interface ScopeValue {
 const isSelected = (node: TreeNode, value: ScopeValue | null) =>
   !!value && (node.level === "MINISTRY" ? value.level === "MINISTRY" : value.level === node.level && value.id === node.id);
 
+// Lot T2 (écran Trésoriers, 06/12) — options facultatives, sans effet sur les Documents :
+// `isSelectable` grise les nœuds qu'on ne peut pas choisir (ex. la racine ministère, ou une ville
+// hors de l'arbre `org_node`) — un clic sur eux ne fait que les déplier ; `disabledHint` explique
+// pourquoi au survol ; `rootLabel` remplace « Tout le ministère » sur la racine.
+export interface ScopeTreeOptions {
+  isSelectable?: (node: TreeNode) => boolean;
+  disabledHint?: (node: TreeNode) => string | undefined;
+  rootLabel?: string;
+}
+
 export function ScopeTreePicker({
-  ministryId, ministryName, value, onChange,
+  ministryId, ministryName, value, onChange, isSelectable, disabledHint, rootLabel,
 }: {
   ministryId: string;
   ministryName: string;
   value: ScopeValue | null;
   onChange: (v: ScopeValue) => void;
-}) {
+} & ScopeTreeOptions) {
   const { t } = useTranslation();
   const { tree, isLoading, isError } = useMinistryTree(ministryId, ministryName);
 
@@ -44,31 +54,37 @@ export function ScopeTreePicker({
         background: "var(--ivory-raised)", padding: 4,
       }}
     >
-      <ScopeRow node={tree} depth={0} value={value} onChange={onChange} />
+      <ScopeRow node={tree} depth={0} value={value} onChange={onChange} options={{ isSelectable, disabledHint, rootLabel }} />
     </div>
   );
 }
 
 function ScopeRow({
-  node, depth, value, onChange,
-}: { node: TreeNode; depth: number; value: ScopeValue | null; onChange: (v: ScopeValue) => void }) {
+  node, depth, value, onChange, options,
+}: { node: TreeNode; depth: number; value: ScopeValue | null; onChange: (v: ScopeValue) => void; options: ScopeTreeOptions }) {
   const { t } = useTranslation();
   // Ouvert jusqu'aux régions : les villes / assemblées se déplient à la demande.
   const [open, setOpen] = useState(depth < 2);
   const selected = isSelected(node, value);
   const hasChildren = node.children.length > 0;
   const isMinistry = node.level === "MINISTRY";
+  const selectable = options.isSelectable ? options.isSelectable(node) : true;
   return (
     <div>
       <div
         role="treeitem"
         aria-selected={selected}
-        onClick={() => onChange({ level: node.level, id: isMinistry ? null : node.id })}
+        aria-disabled={!selectable}
+        title={!selectable ? options.disabledHint?.(node) : undefined}
+        onClick={() => {
+          if (selectable) onChange({ level: node.level, id: isMinistry ? null : node.id });
+          else if (hasChildren) setOpen((v) => !v);
+        }}
         style={{
           display: "flex", alignItems: "center", gap: 6, padding: "6px 8px", paddingLeft: 6 + depth * 16,
-          borderRadius: 6, cursor: "pointer",
+          borderRadius: 6, cursor: selectable || hasChildren ? "pointer" : "default",
           background: selected ? "var(--green-100)" : "transparent",
-          color: selected ? "var(--green-800)" : "var(--ink-800)",
+          color: selected ? "var(--green-800)" : selectable ? "var(--ink-800)" : "var(--ink-400)",
         }}
       >
         {hasChildren ? (
@@ -83,13 +99,13 @@ function ScopeRow({
           {t(`subscriptions.level.${node.level}`)}
         </span>
         <span style={{ fontWeight: isMinistry || selected ? 600 : 500 }}>
-          {isMinistry ? t("documents.scopeWholeMinistry") : node.name}
+          {isMinistry ? (options.rootLabel ?? t("documents.scopeWholeMinistry")) : node.name}
         </span>
         <span style={{ flex: 1 }} />
         {selected && <Icons.Check size={14} />}
       </div>
       {open && hasChildren && node.children.map((c) => (
-        <ScopeRow key={c.id} node={c} depth={depth + 1} value={value} onChange={onChange} />
+        <ScopeRow key={c.id} node={c} depth={depth + 1} value={value} onChange={onChange} options={options} />
       ))}
     </div>
   );

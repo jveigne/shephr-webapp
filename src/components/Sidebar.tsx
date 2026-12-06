@@ -17,6 +17,9 @@ const NAV: NavSection[] = [
       // D-HIE-08 (JP 28/10) — historique des demandes de supervision (chaîne), lecture seule, à côté des Demandes.
       { id: "supervision", labelKey: "nav.supervision", icon: "Hierarchy", path: "/supervision" },
       { id: "utilisateurs", labelKey: "nav.users", icon: "Users", path: "/utilisateurs" },
+      // Lot T2 (JP 14/09) — trésoriers du module Dons : une FONCTION posée sur un nœud de l'arbre,
+      // pas un rang — à côté des Utilisateurs, dont elle complète le rôle.
+      { id: "tresoriers", labelKey: "nav.treasurers", icon: "Donation", path: "/tresoriers" },
     ],
   },
   {

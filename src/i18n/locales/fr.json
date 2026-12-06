@@ -46,7 +46,8 @@
     "eventTypes": "Types d'évènement",
     "documents": "Documents",
     "invoicing": "Facturation",
-    "supervision": "Supervision"
+    "supervision": "Supervision",
+    "treasurers": "Trésoriers"
   },
   "requests": {
     "title": "Demandes de structure",
@@ -1663,6 +1664,58 @@
       "CANCELED": "Annulée",
       "REVOKED": "Retirée",
       "REPLACED": "Remplacée"
+    }
+  },
+  "treasurers": {
+    "title": "Trésoriers",
+    "intro": "Le trésorier est une fonction, pas un rang : n'importe quelle personne du ministère (simple membre, dirigeant…) peut être nommée sur un lieu de l'arbre — nation, région, ville ou assemblée de maison — et voit alors les dons de toutes les assemblées situées dessous. Une même personne peut avoir plusieurs nominations. Un retrait prend effet immédiatement.",
+    "assign": "Nommer un trésorier",
+    "filterMinistry": "Ministère",
+    "pickMinistry": "— Choisir un ministère —",
+    "pickMinistryHint": "Choisissez un ministère pour voir et nommer ses trésoriers.",
+    "filterSearch": "Rechercher",
+    "searchPlaceholder": "Nom, identifiant ou lieu",
+    "count_one": "{{count}} nomination active",
+    "count_other": "{{count}} nominations actives",
+    "empty": "Aucun trésorier nommé dans ce ministère.",
+    "noMatch": "Aucune nomination ne correspond à la recherche.",
+    "colPerson": "Personne",
+    "colScale": "Échelle",
+    "colNode": "Lieu",
+    "colAssignedBy": "Nommé par",
+    "colAssignedAt": "Nommé le",
+    "deletedAccount": "Compte supprimé",
+    "nodeType": {
+      "NATION": "Nation",
+      "REGION": "Région",
+      "CITY": "Ville",
+      "ASSEMBLY": "Assemblée"
+    },
+    "revoke": "Retirer",
+    "revokeTitle": "Retirer ce trésorier ?",
+    "revokeWarning": "La personne ne verra plus les dons de ce lieu, dès maintenant. Les autres nominations de cette personne ne changent pas. Vous pourrez la nommer à nouveau plus tard.",
+    "confirmRevoke": "Retirer",
+    "revokedToast": "Trésorier retiré",
+    "revokedToastMsg": "{{person}} n'est plus trésorier de {{node}}.",
+    "revokeFailToast": "Retrait impossible",
+    "assignTitle": "Nommer un trésorier",
+    "nodeLabel": "Lieu",
+    "nodeHint": "Nation, région, ville ou assemblée de maison : le trésorier verra les dons de toutes les assemblées situées dessous.",
+    "rootNotSelectable": "Choisissez une nation, une région, une ville ou une assemblée.",
+    "outsideTree": "Ce lieu n'est rattaché à aucune nation (ville sans région) : rattachez-le d'abord dans la page Structure.",
+    "selectedNode": "Lieu choisi :",
+    "noneOnNode": "Aucun trésorier n'est encore nommé sur ce lieu.",
+    "alreadyOnNode": "Déjà trésorier(s) de ce lieu : {{names}}.",
+    "personLabel": "Personne",
+    "personHint": "N'importe quel compte actif du ministère, quel que soit son rôle.",
+    "selectedPerson": "Personne choisie :",
+    "confirmAssign": "Nommer",
+    "assignedToast": "Trésorier nommé",
+    "assignedToastMsg": "{{person}} est trésorier de {{node}}.",
+    "errors": {
+      "TREASURER_MINISTRY_MISMATCH": "Cette personne n'appartient pas au ministère de ce lieu : elle ne peut pas en être trésorière.",
+      "RESOURCE_NOT_FOUND": "Ce lieu ou cette personne n'existe plus (ou ce lieu n'est pas encore dans l'arbre de la structure). Rechargez la page et réessayez.",
+      "UNAUTHORIZED_ACCESS": "Vous n'avez pas le droit de gérer les trésoriers de ce ministère."
     }
   }
 }

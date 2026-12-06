@@ -46,7 +46,8 @@
     "eventTypes": "Event types",
     "documents": "Documents",
     "invoicing": "Invoicing",
-    "supervision": "Supervision"
+    "supervision": "Supervision",
+    "treasurers": "Treasurers"
   },
   "requests": {
     "title": "Structure requests",
@@ -1663,6 +1664,58 @@
       "CANCELED": "Canceled",
       "REVOKED": "Withdrawn",
       "REPLACED": "Replaced"
+    }
+  },
+  "treasurers": {
+    "title": "Treasurers",
+    "intro": "Treasurer is a function, not a rank: anyone in the ministry (member, leader…) can be appointed on a place of the tree — nation, region, city or house assembly — and then sees the donations of every assembly below it. The same person may hold several appointments. Removing one takes effect immediately.",
+    "assign": "Appoint a treasurer",
+    "filterMinistry": "Ministry",
+    "pickMinistry": "— Choose a ministry —",
+    "pickMinistryHint": "Choose a ministry to see and appoint its treasurers.",
+    "filterSearch": "Search",
+    "searchPlaceholder": "Name, username or place",
+    "count_one": "{{count}} active appointment",
+    "count_other": "{{count}} active appointments",
+    "empty": "No treasurer appointed in this ministry.",
+    "noMatch": "No appointment matches the search.",
+    "colPerson": "Person",
+    "colScale": "Scale",
+    "colNode": "Place",
+    "colAssignedBy": "Appointed by",
+    "colAssignedAt": "Appointed on",
+    "deletedAccount": "Deleted account",
+    "nodeType": {
+      "NATION": "Nation",
+      "REGION": "Region",
+      "CITY": "City",
+      "ASSEMBLY": "Assembly"
+    },
+    "revoke": "Remove",
+    "revokeTitle": "Remove this treasurer?",
+    "revokeWarning": "This person will no longer see the donations of this place, starting now. Their other appointments are unchanged. You can appoint them again later.",
+    "confirmRevoke": "Remove",
+    "revokedToast": "Treasurer removed",
+    "revokedToastMsg": "{{person}} is no longer treasurer of {{node}}.",
+    "revokeFailToast": "Could not remove",
+    "assignTitle": "Appoint a treasurer",
+    "nodeLabel": "Place",
+    "nodeHint": "Nation, region, city or house assembly: the treasurer will see the donations of every assembly below it.",
+    "rootNotSelectable": "Choose a nation, a region, a city or an assembly.",
+    "outsideTree": "This place is not attached to any nation (city without a region): attach it first on the Structure page.",
+    "selectedNode": "Selected place:",
+    "noneOnNode": "No treasurer is appointed on this place yet.",
+    "alreadyOnNode": "Already treasurer(s) of this place: {{names}}.",
+    "personLabel": "Person",
+    "personHint": "Any active account of the ministry, whatever its role.",
+    "selectedPerson": "Selected person:",
+    "confirmAssign": "Appoint",
+    "assignedToast": "Treasurer appointed",
+    "assignedToastMsg": "{{person}} is now treasurer of {{node}}.",
+    "errors": {
+      "TREASURER_MINISTRY_MISMATCH": "This person does not belong to the ministry of this place: they cannot be its treasurer.",
+      "RESOURCE_NOT_FOUND": "This place or person no longer exists (or the place is not in the structure tree yet). Reload the page and try again.",
+      "UNAUTHORIZED_ACCESS": "You are not allowed to manage the treasurers of this ministry."
     }
   }
 }
