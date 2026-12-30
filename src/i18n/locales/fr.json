@@ -1161,7 +1161,7 @@
     "optional": "facultatif",
     "noAttachment": "— aucun rattachement —",
     "entityOptionalHint": "Facultatif à ce niveau : le rôle peut être conféré sans région, ville ni nation, et le rattachement posé plus tard.",
-    "codeTitle": "Code d'activation",
+    "codeTitle": "Code de réinitialisation",
     "codeHint": "Transmettez ce code à la personne. Elle le saisit dans l'application pour choisir son mot de passe et activer son compte.",
     "codeExpiry": "Usage unique, valable 14 jours. Régénérable depuis la page Structure si besoin.",
     "homeAssembly": "Assemblée de rattachement",
@@ -1201,7 +1201,18 @@
     "correctedToast": "Engagement corrigé",
     "correctedToastMsg": "La valeur a été enregistrée pour la personne.",
     "pwHintNoUsername": "6 caractères minimum. Ce compte n'a pas d'identifiant : le mot de passe reste définitif et ses appareils sont déconnectés. Communiquez-le vous-même à la personne.",
-    "pwHintSelf": "6 caractères minimum. C'est votre propre compte : le mot de passe est définitif."
+    "pwHintSelf": "6 caractères minimum. C'est votre propre compte : le mot de passe est définitif.",
+    "codeAction": "Code",
+    "codeIntro": "Pour une personne qui a oublié son mot de passe et n'a pas d'adresse e-mail. Avant d'envoyer le code, assurez-vous que c'est bien elle qui vous écrit : il donne accès à son compte.",
+    "codeNoUsername": "Ce compte n'a pas d'identifiant Shephr. Ajoutez-en un avec « Mettre à jour », puis générez le code.",
+    "codeGenerate": "Générer un code",
+    "codeFor": "À saisir avec l'identifiant « {{identifier}} ». Valable jusqu'au {{date}}.",
+    "codeOnce": "Il ne sert qu'une fois et ne sera plus affiché. Un nouveau code annule celui-ci.",
+    "codeNoPhone": "Le numéro est absent ou incomplet : choisissez la conversation dans WhatsApp.",
+    "codeCopy": "Copier le message",
+    "codeCopied": "Message copié",
+    "codeWhatsapp": "Envoyer sur WhatsApp",
+    "codeMessage": "Bonjour, voici votre code Shephr : {{code}}\nDans l'application : « Mot de passe oublié », saisissez votre identifiant {{identifier}}, puis « J'ai déjà un code ». Il est valable 24 heures. Ne le donnez à personne."
   },
   "billing": {
     "title": "Facturation",

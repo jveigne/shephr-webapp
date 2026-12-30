@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Badge, Button, Field, Input, Modal, Select, Table, Toggle, TopBar } from "@/components/primitives";
 import { RemoteSupervisorSelect, type UserRef } from "@/components/UserCombobox";
+import { ResetCodeModal } from "@/components/ResetCodeModal";
 import { EntityMultiPicker } from "@/components/EntityMultiPicker";
 import { isMultiAttachmentRole, needsHomeAssembly } from "@/lib/responsables";
 import { useAuth } from "@/context/AuthContext";
@@ -83,6 +84,7 @@ export default function UtilisateursPage() {
   // Code d'activation retourné à la création : à transmettre, la personne pose son mot de passe.
   const [created, setCreated] = useState<{ login: string; code: string | null } | null>(null);
   const [pwUser, setPwUser] = useState<AdminUserResponse | null>(null);
+  const [codeUser, setCodeUser] = useState<AdminUserResponse | null>(null);
   const [pw, setPw] = useState("");
   const [delUser, setDelUser] = useState<AdminUserResponse | null>(null);
   // Changement de rôle (reassign : rôle + rattachement posés en bloc côté backend).
@@ -500,6 +502,7 @@ export default function UtilisateursPage() {
           <Button variant="ghost" size="sm" onClick={() => openRole(u)}>{t("users.roleAction")}</Button>
           <Button variant="ghost" size="sm" onClick={() => openGoals(u)}>{t("users.goalsAction")}</Button>
           <Button variant="ghost" size="sm" onClick={() => { setPw(""); setPwUser(u); }}>{t("users.password")}</Button>
+          <Button variant="ghost" size="sm" onClick={() => setCodeUser(u)}>{t("users.codeAction")}</Button>
           <Button variant="danger" size="sm" onClick={() => setDelUser(u)}>{t("users.delete")}</Button>
         </div>
       ),
@@ -933,6 +936,8 @@ export default function UtilisateursPage() {
           <Input type="text" value={pw} onChange={(e) => setPw(e.target.value)} />
         </Field>
       </Modal>
+
+      {codeUser && <ResetCodeModal key={codeUser.id} user={codeUser} onClose={() => setCodeUser(null)} />}
 
       {/* Suppression */}
       <Modal open={!!delUser} onClose={() => setDelUser(null)} title={t("users.deleteTitle")} sub={delUser ? `${delUser.fullName} · ${userLogin(delUser)}` : undefined}

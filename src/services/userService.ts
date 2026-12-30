@@ -285,6 +285,22 @@ export function setUserPassword(id: string, password: string): Promise<AdminUser
   });
 }
 
+/** Mirrors com.excellence.back.auth.passwordreset.AdminResetCodeService.AdminResetCode */
+export interface AdminResetCode {
+  identifier: string;
+  fullName: string;
+  /** Affiché une seule fois : le serveur n'en garde qu'une empreinte. */
+  code: string;
+  expiresAt: string;
+  countryCode: string | null;
+  phoneNumber: string | null;
+}
+
+/** JP 30/12 : code à transmettre soi-même à une personne sans adresse e-mail (24 h, annule le précédent). */
+export function generateResetCode(id: string): Promise<AdminResetCode> {
+  return apiFetch<AdminResetCode>(`/admin/users/${id}/reset-code`, { method: "POST" });
+}
+
 /** Supprime définitivement un utilisateur (refusé par le backend si un poste resterait sans responsable). */
 export function deleteUser(id: string): Promise<void> {
   return apiFetch<void>(`/api/church/admin/users/${id}`, { method: "DELETE" });

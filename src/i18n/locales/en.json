@@ -1161,7 +1161,7 @@
     "optional": "optional",
     "noAttachment": "— no attachment —",
     "entityOptionalHint": "Optional at this level: the role can be granted without a region, city or nation, and the attachment set later.",
-    "codeTitle": "Activation code",
+    "codeTitle": "Reset code",
     "codeHint": "Send this code to the person. They enter it in the app to choose a password and activate their account.",
     "codeExpiry": "Single use, valid for 14 days. Can be regenerated from the Structure page if needed.",
     "homeAssembly": "Home assembly",
@@ -1201,7 +1201,18 @@
     "correctedToast": "Objective corrected",
     "correctedToastMsg": "The value has been saved for that person.",
     "pwHintNoUsername": "At least 6 characters. This account has no username: the password stays permanent and its devices are signed out. Give it to the person yourself.",
-    "pwHintSelf": "At least 6 characters. This is your own account: the password is permanent."
+    "pwHintSelf": "At least 6 characters. This is your own account: the password is permanent.",
+    "codeAction": "Code",
+    "codeIntro": "For someone who forgot their password and has no email address. Before sending the code, make sure it is really them writing to you: it gives access to their account.",
+    "codeNoUsername": "This account has no Shephr username. Add one with \"Update\", then generate the code.",
+    "codeGenerate": "Generate a code",
+    "codeFor": "To be entered with the username \"{{identifier}}\". Valid until {{date}}.",
+    "codeOnce": "It works only once and will not be shown again. A new code cancels this one.",
+    "codeNoPhone": "The phone number is missing or incomplete: pick the conversation in WhatsApp.",
+    "codeCopy": "Copy the message",
+    "codeCopied": "Message copied",
+    "codeWhatsapp": "Send on WhatsApp",
+    "codeMessage": "Hello, here is your Shephr code: {{code}}\nIn the app: \"Forgot password\", enter your username {{identifier}}, then \"I already have a code\". It is valid for 24 hours. Do not share it with anyone."
   },
   "billing": {
     "title": "Invoicing",
