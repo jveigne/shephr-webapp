@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Icons } from "@/components/icons";
 import { Badge, Button, Checkbox, Drawer, Field, IconButton, Input, Modal, Pagination, Select, Table, TopBar } from "@/components/primitives";
+import { OffersSwitchCard } from "@/components/OffersSwitchCard";
 import { RemoteUserCombobox } from "@/components/UserCombobox";
 import { useToasts } from "@/context/ToastContext";
 import { useDebounced } from "@/hooks/useDebounced";
@@ -375,7 +376,12 @@ export default function FacturationPage() {
         {tab === "subscriptions" && <SubscriptionsTab key={subSeed.n} initialSearch={subSeed.search} />}
         {tab === "expiring" && <ExpiringTab />}
         {tab === "invoices" && <InvoicesTab />}
-        {tab === "offers" && <OffersTab />}
+        {tab === "offers" && (
+          <>
+            <OffersSwitchCard onOpenSubscriptions={() => setTab("subscriptions")} />
+            <OffersTab />
+          </>
+        )}
         {tab === "promo" && <PromoTab />}
         {tab === "vouchers" && <VouchersTab />}
       </div>

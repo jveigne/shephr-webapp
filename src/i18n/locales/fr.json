@@ -47,7 +47,8 @@
     "documents": "Documents",
     "invoicing": "Facturation",
     "supervision": "Supervision",
-    "treasurers": "Trésoriers"
+    "treasurers": "Trésoriers",
+    "cityAdmins": "Administrateurs"
   },
   "requests": {
     "title": "Demandes de structure",
@@ -903,7 +904,10 @@
     "actions": {
       "SUBSCRIPTION_CREATED": "Abonnement créé",
       "SUBSCRIPTION_SUSPENDED": "Abonnement suspendu",
-      "MODULE_UPDATED": "Module mis à jour"
+      "MODULE_UPDATED": "Module mis à jour",
+      "OFFERS_SWITCHED": "Offres activées ou coupées",
+      "ORG_DELEGATION_GRANTED": "Administrateur nommé",
+      "ORG_DELEGATION_REVOKED": "Administrateur retiré"
     }
   },
   "settings": {
@@ -1037,6 +1041,10 @@
     "language": {
       "FR": "Français",
       "EN": "English"
+    },
+    "status": {
+      "INACTIVE": "Inactive",
+      "FERMEE": "Fermée"
     }
   },
   "responsables": {
@@ -1123,7 +1131,7 @@
     "password": "Mot de passe",
     "pwTitle": "Nouveau mot de passe",
     "newPassword": "Nouveau mot de passe",
-    "pwHint": "6 caractères minimum. Communiquez-le à la personne.",
+    "pwHint": "6 caractères minimum. Mot de passe provisoire : la personne devra le changer à sa prochaine connexion, et ses appareils sont déconnectés. Communiquez-le-lui vous-même.",
     "delete": "Supprimer",
     "deleteTitle": "Supprimer définitivement ?",
     "deleteWarning": "Suppression définitive de la base. Refusée si une zone/unité dont la personne est responsable se retrouverait sans aucun autre responsable (réaffectez d'abord), ou si des données sont rattachées.",
@@ -1191,7 +1199,9 @@
     "correctNeedsAssembly": "Ce compte n'a aucune assemblée de rattachement : rattachez-le d'abord (onglet « Sans assemblée » ou action Rôle), la correction sera alors possible.",
     "correctYearClosed": "L'année {{year}} n'est pas ouverte à la déclaration : personne ne peut y écrire, secrétariat compris. Rouvrez l'année d'abord.",
     "correctedToast": "Engagement corrigé",
-    "correctedToastMsg": "La valeur a été enregistrée pour la personne."
+    "correctedToastMsg": "La valeur a été enregistrée pour la personne.",
+    "pwHintNoUsername": "6 caractères minimum. Ce compte n'a pas d'identifiant : le mot de passe reste définitif et ses appareils sont déconnectés. Communiquez-le vous-même à la personne.",
+    "pwHintSelf": "6 caractères minimum. C'est votre propre compte : le mot de passe est définitif."
   },
   "billing": {
     "title": "Facturation",
@@ -1716,6 +1726,91 @@
       "TREASURER_MINISTRY_MISMATCH": "Cette personne n'appartient pas au ministère de ce lieu : elle ne peut pas en être trésorière.",
       "RESOURCE_NOT_FOUND": "Ce lieu ou cette personne n'existe plus (ou ce lieu n'est pas encore dans l'arbre de la structure). Rechargez la page et réessayez.",
       "UNAUTHORIZED_ACCESS": "Vous n'avez pas le droit de gérer les trésoriers de ce ministère."
+    }
+  },
+  "offersSwitch": {
+    "title": "Offres actives",
+    "stateOn": "Activées",
+    "stateOff": "Coupées",
+    "hintOn": "Les fonctions des offres sont réservées aux abonnés. Prix, essais et abonnements sont proposés dans les applications.",
+    "hintOff": "Tout est gratuit : les fonctions des offres sont ouvertes, sans prix, essai ni abonnement dans les applications.",
+    "loadError": "L'état des offres n'a pas pu être lu.",
+    "offTitle": "Couper les offres ?",
+    "offEffect1": "Les fonctions payantes s'ouvrent aussitôt à tous, gratuitement. Prix, essais, codes et boutons d'abonnement disparaissent des applications.",
+    "offEffect2": "Chacun continue de ne voir que ce que sa place dans l'organisation lui permet. Les modules désactivés ou exclus pour un ministère restent fermés.",
+    "offEffect3": "Abonnements, factures et codes sont conservés. Vous pouvez réactiver les offres à tout moment.",
+    "offConfirm": "Couper les offres",
+    "onTitle": "Activer les offres ?",
+    "onEffect1": "Les fonctions des offres se referment aussitôt pour toute personne ou ville sans abonnement, essai, code ou accord en cours.",
+    "onEffect2": "Prix, essais, codes et boutons d'abonnement réapparaissent dans les applications.",
+    "onEffect3": "Les abonnements encore valables reprennent leurs droits. Aucune donnée n'est supprimée.",
+    "onConfirm": "Activer les offres",
+    "saveError": "Le changement n'a pas été confirmé par le serveur.",
+    "stripeWarning_one": "{{count}} abonnement Stripe continue d'être débité tant que vous ne le résiliez pas dans l'onglet Abonnements.",
+    "stripeWarning_other": "{{count}} abonnements Stripe continuent d'être débités tant que vous ne les résiliez pas dans l'onglet Abonnements.",
+    "openSubscriptions": "Voir les abonnements",
+    "onToast": "Offres activées",
+    "offToast": "Offres coupées",
+    "refused": "Seul un super administrateur de la plateforme peut lire ou changer ce réglage."
+  },
+  "cityAdmins": {
+    "title": "Administrateurs de ville et d'équipe",
+    "intro": "Une personne nommée administre sa ville ou son équipe dans l'espace ministère Shephr, pas ici. La nomination ne change ni son rôle ni son titre : un simple membre peut être nommé, et plusieurs personnes peuvent administrer la même ville ou la même équipe.",
+    "tab": {
+      "CITY": "Ville",
+      "TEAM": "Équipe"
+    },
+    "rights": {
+      "CITY": "L'administrateur de ville gère les comptes, assemblées, dirigeants, quartiers, équipes et centres de la ville, ainsi que ses administrateurs d'équipe. Il voit les noms et téléphones de toute la ville.",
+      "TEAM": "L'administrateur d'équipe gère les comptes, assemblées et centres de son équipe seulement. L'administrateur de la ville peut aussi le nommer."
+    },
+    "appoint": {
+      "CITY": "Nommer un administrateur de ville",
+      "TEAM": "Nommer un administrateur d'équipe"
+    },
+    "empty": {
+      "CITY": "Aucun administrateur de ville nommé.",
+      "TEAM": "Aucun administrateur d'équipe nommé."
+    },
+    "noMatch": "Aucun administrateur ne correspond à ces critères.",
+    "filterCity": "Ville",
+    "allCities": "Toutes les villes",
+    "filterSearch": "Rechercher",
+    "searchPlaceholder": "Nom, identifiant ou lieu",
+    "colPerson": "Personne",
+    "colTeam": "Équipe",
+    "colCity": "Ville",
+    "colAppointedBy": "Nommé par",
+    "colAppointedAt": "Nommé le",
+    "deletedAccount": "Compte supprimé",
+    "revoke": "Retirer",
+    "revokeTitle": "Retirer cet administrateur ?",
+    "revokeWarning": "La personne perd ses droits d'administration sur ce lieu dès maintenant. Son compte, son rôle et ses autres nominations ne changent pas. Vous pourrez la nommer à nouveau.",
+    "revokedToast": "Administrateur retiré",
+    "revokedToastMsg": "{{person}} n'administre plus : {{place}}.",
+    "ministry": "Ministère",
+    "pickMinistry": "— Choisir un ministère —",
+    "cityLabel": "Ville",
+    "cityChosen": "Ville choisie : {{city}}",
+    "cityHint": "Dépliez une région pour choisir une ville.",
+    "onlyCities": "Choisissez une ville.",
+    "teamLabel": "Équipe",
+    "pickTeam": "— Choisir une équipe —",
+    "noTeams": "Cette ville n'a pas d'équipe. Son administrateur les crée dans l'espace ministère Shephr.",
+    "noneYet": "Aucun administrateur n'est encore nommé ici.",
+    "already": "Déjà administrateur(s) ici : {{names}}.",
+    "personLabel": "Personne",
+    "personHint": "N'importe quel compte actif du ministère, quel que soit son rôle.",
+    "selectedPerson": "Personne choisie :",
+    "confirmAppoint": "Nommer",
+    "appointedToast": "Administrateur nommé",
+    "appointedToastMsg": "{{person}} administre désormais : {{place}}.",
+    "errors": {
+      "DELEGATION_INVALID": "Cette équipe ne correspond pas à la ville choisie. Choisissez à nouveau la ville et l'équipe.",
+      "DELEGATION_USER_NOT_ELIGIBLE": "Cette personne ne peut pas être nommée : son compte est désactivé ou appartient à un autre ministère.",
+      "TEAM_ARCHIVED": "Cette équipe est archivée : l'administrateur de la ville doit d'abord la rétablir.",
+      "RESOURCE_NOT_FOUND": "Cette ville ou cette nomination n'existe plus. Rechargez la page et réessayez.",
+      "UNAUTHORIZED_ACCESS": "Seul un super administrateur de la plateforme peut gérer ces nominations."
     }
   }
 }

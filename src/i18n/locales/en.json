@@ -47,7 +47,8 @@
     "documents": "Documents",
     "invoicing": "Invoicing",
     "supervision": "Supervision",
-    "treasurers": "Treasurers"
+    "treasurers": "Treasurers",
+    "cityAdmins": "Administrators"
   },
   "requests": {
     "title": "Structure requests",
@@ -903,7 +904,10 @@
     "actions": {
       "SUBSCRIPTION_CREATED": "Subscription created",
       "SUBSCRIPTION_SUSPENDED": "Subscription suspended",
-      "MODULE_UPDATED": "Module updated"
+      "MODULE_UPDATED": "Module updated",
+      "OFFERS_SWITCHED": "Offers turned on or off",
+      "ORG_DELEGATION_GRANTED": "Administrator appointed",
+      "ORG_DELEGATION_REVOKED": "Administrator removed"
     }
   },
   "settings": {
@@ -1037,6 +1041,10 @@
     "language": {
       "FR": "Français",
       "EN": "English"
+    },
+    "status": {
+      "INACTIVE": "Inactive",
+      "FERMEE": "Closed"
     }
   },
   "responsables": {
@@ -1123,7 +1131,7 @@
     "password": "Password",
     "pwTitle": "New password",
     "newPassword": "New password",
-    "pwHint": "At least 6 characters. Share it with the person.",
+    "pwHint": "At least 6 characters. Temporary password: the person must change it at their next sign-in, and their devices are signed out. Give it to them yourself.",
     "delete": "Delete",
     "deleteTitle": "Permanently delete?",
     "deleteWarning": "Permanent deletion from the database. Blocked if a zone/unit the person leads would be left without any other leader (reassign first), or if data is linked.",
@@ -1191,7 +1199,9 @@
     "correctNeedsAssembly": "This account has no home assembly: attach it first (“Without assembly” tab or the Role action), then the correction becomes possible.",
     "correctYearClosed": "Year {{year}} is not open for declarations: nobody can write into it, secretariat included. Reopen the year first.",
     "correctedToast": "Objective corrected",
-    "correctedToastMsg": "The value has been saved for that person."
+    "correctedToastMsg": "The value has been saved for that person.",
+    "pwHintNoUsername": "At least 6 characters. This account has no username: the password stays permanent and its devices are signed out. Give it to the person yourself.",
+    "pwHintSelf": "At least 6 characters. This is your own account: the password is permanent."
   },
   "billing": {
     "title": "Invoicing",
@@ -1716,6 +1726,91 @@
       "TREASURER_MINISTRY_MISMATCH": "This person does not belong to the ministry of this place: they cannot be its treasurer.",
       "RESOURCE_NOT_FOUND": "This place or person no longer exists (or the place is not in the structure tree yet). Reload the page and try again.",
       "UNAUTHORIZED_ACCESS": "You are not allowed to manage the treasurers of this ministry."
+    }
+  },
+  "offersSwitch": {
+    "title": "Offers active",
+    "stateOn": "On",
+    "stateOff": "Off",
+    "hintOn": "Offer features are reserved for subscribers. Prices, trials and subscriptions are shown in the apps.",
+    "hintOff": "Everything is free: offer features are open, with no price, trial or subscription in the apps.",
+    "loadError": "The state of the offers could not be read.",
+    "offTitle": "Turn offers off?",
+    "offEffect1": "Paid features open to everyone at once, free of charge. Prices, trials, codes and subscribe buttons disappear from the apps.",
+    "offEffect2": "People still see only what their place in the organisation allows. Modules that are disabled, or excluded for a ministry, stay closed.",
+    "offEffect3": "Subscriptions, invoices and codes are kept. You can turn offers back on at any time.",
+    "offConfirm": "Turn offers off",
+    "onTitle": "Turn offers on?",
+    "onEffect1": "Offer features close at once for any person or city without a current subscription, trial, code or agreement.",
+    "onEffect2": "Prices, trials, codes and subscribe buttons reappear in the apps.",
+    "onEffect3": "Subscriptions that are still valid regain their rights. No data is deleted.",
+    "onConfirm": "Turn offers on",
+    "saveError": "The server did not confirm the change.",
+    "stripeWarning_one": "{{count}} Stripe subscription is still being charged until you cancel it in the Subscriptions tab.",
+    "stripeWarning_other": "{{count}} Stripe subscriptions are still being charged until you cancel them in the Subscriptions tab.",
+    "openSubscriptions": "See subscriptions",
+    "onToast": "Offers turned on",
+    "offToast": "Offers turned off",
+    "refused": "Only a platform super administrator can read or change this setting."
+  },
+  "cityAdmins": {
+    "title": "City and team administrators",
+    "intro": "An appointed person administers their city or team in the Shephr ministry space, not here. The appointment changes neither their role nor their title: a simple member can be appointed, and several people can administer the same city or team.",
+    "tab": {
+      "CITY": "City",
+      "TEAM": "Team"
+    },
+    "rights": {
+      "CITY": "A city administrator manages the city's accounts, assemblies, leaders, districts, teams and centres, and its team administrators. They see names and phone numbers for the whole city.",
+      "TEAM": "A team administrator manages the accounts, assemblies and centres of their team only. The city administrator can also appoint them."
+    },
+    "appoint": {
+      "CITY": "Appoint a city administrator",
+      "TEAM": "Appoint a team administrator"
+    },
+    "empty": {
+      "CITY": "No city administrator appointed.",
+      "TEAM": "No team administrator appointed."
+    },
+    "noMatch": "No administrator matches these criteria.",
+    "filterCity": "City",
+    "allCities": "All cities",
+    "filterSearch": "Search",
+    "searchPlaceholder": "Name, username or place",
+    "colPerson": "Person",
+    "colTeam": "Team",
+    "colCity": "City",
+    "colAppointedBy": "Appointed by",
+    "colAppointedAt": "Appointed on",
+    "deletedAccount": "Deleted account",
+    "revoke": "Remove",
+    "revokeTitle": "Remove this administrator?",
+    "revokeWarning": "This person loses their administration rights on this place now. Their account, role and other appointments are unchanged. You can appoint them again.",
+    "revokedToast": "Administrator removed",
+    "revokedToastMsg": "{{person}} no longer administers: {{place}}.",
+    "ministry": "Ministry",
+    "pickMinistry": "— Choose a ministry —",
+    "cityLabel": "City",
+    "cityChosen": "Selected city: {{city}}",
+    "cityHint": "Expand a region to choose a city.",
+    "onlyCities": "Choose a city.",
+    "teamLabel": "Team",
+    "pickTeam": "— Choose a team —",
+    "noTeams": "This city has no team. Its administrator creates them in the Shephr ministry space.",
+    "noneYet": "No administrator is appointed here yet.",
+    "already": "Already administrator(s) here: {{names}}.",
+    "personLabel": "Person",
+    "personHint": "Any active account of the ministry, whatever its role.",
+    "selectedPerson": "Selected person:",
+    "confirmAppoint": "Appoint",
+    "appointedToast": "Administrator appointed",
+    "appointedToastMsg": "{{person}} now administers: {{place}}.",
+    "errors": {
+      "DELEGATION_INVALID": "This team does not match the selected city. Choose the city and team again.",
+      "DELEGATION_USER_NOT_ELIGIBLE": "This person cannot be appointed: their account is disabled or belongs to another ministry.",
+      "TEAM_ARCHIVED": "This team is archived: the city administrator must restore it first.",
+      "RESOURCE_NOT_FOUND": "This city or appointment no longer exists. Reload the page and try again.",
+      "UNAUTHORIZED_ACCESS": "Only a platform super administrator can manage these appointments."
     }
   }
 }

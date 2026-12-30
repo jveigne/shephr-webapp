@@ -416,6 +416,10 @@ function StructureRow({
         {node.level === "UNIT" && node.data?.language && (
           <Badge tone="gray">{node.data.language}</Badge>
         )}
+        {/* JP 29/12 — statut en lecture ; il se change dans l'espace ministère. */}
+        {node.level === "UNIT" && node.data?.status && node.data.status !== "ACTIVE" && (
+          <Badge tone="warn">{t(`structure.status.${node.data.status}`)}</Badge>
+        )}
         {node.level === "LOCALITY" && node.children.length > 1 && (
           <Badge tone="earth">{t("structure.assemblyCount", { count: node.children.length })}</Badge>
         )}

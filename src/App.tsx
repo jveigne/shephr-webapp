@@ -21,6 +21,7 @@ import DocumentsPage from "@/pages/Documents";
 import AuditPage from "@/pages/Audit";
 import SupervisionPage from "@/pages/Supervision";
 import TresoriersPage from "@/pages/Tresoriers";
+import AdministrateursPage from "@/pages/Administrateurs";
 import SettingsPage from "@/pages/Settings";
 
 const queryClient = new QueryClient();
@@ -68,6 +69,8 @@ export default function App() {
               <Route path="/supervision" element={<Shielded><SupervisionPage /></Shielded>} />
               {/* Lot T2 (JP 14/09) — nommer / retirer les trésoriers du module Dons, à toute échelle de l'arbre */}
               <Route path="/tresoriers" element={<Shielded><TresoriersPage /></Shielded>} />
+              {/* JP 29/12 — administrateurs de ville et d'équipe (contrat Organisation Yaoundé §11.2) */}
+              <Route path="/administrateurs" element={<Shielded><AdministrateursPage /></Shielded>} />
               <Route path="/abonnements" element={<Shielded><AbonnementsPage /></Shielded>} />
               {/* D-ABO-15 (JP 23/10) — facturation des abonnements payants (§6.3 du plan Abonnements payants) */}
               <Route path="/facturation" element={<Shielded><FacturationPage /></Shielded>} />

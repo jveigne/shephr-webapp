@@ -9,7 +9,7 @@ import {
 } from "@/services/orgService";
 import { listMinistries, type MinistryResponse } from "@/services/ministryService";
 
-const ACTIONS = ["", "SUBSCRIPTION_CREATED", "SUBSCRIPTION_SUSPENDED", "MODULE_UPDATED"];
+const ACTIONS = ["", "SUBSCRIPTION_CREATED", "SUBSCRIPTION_SUSPENDED", "MODULE_UPDATED", "OFFERS_SWITCHED", "ORG_DELEGATION_GRANTED", "ORG_DELEGATION_REVOKED"];
 
 /** Palier C4 : 25 lignes par page, comme la liste des comptes — une page qui tient à l'écran. */
 const HISTORY_PAGE_SIZE = 25;

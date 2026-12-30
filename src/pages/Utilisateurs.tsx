@@ -5,6 +5,7 @@ import { Badge, Button, Field, Input, Modal, Select, Table, Toggle, TopBar } fro
 import { RemoteSupervisorSelect, type UserRef } from "@/components/UserCombobox";
 import { EntityMultiPicker } from "@/components/EntityMultiPicker";
 import { isMultiAttachmentRole, needsHomeAssembly } from "@/lib/responsables";
+import { useAuth } from "@/context/AuthContext";
 import { useToasts } from "@/context/ToastContext";
 import { useDebounced } from "@/hooks/useDebounced";
 import { listMinistries, type MinistryResponse } from "@/services/ministryService";
@@ -45,6 +46,7 @@ type UsersView = "all" | "unattached";
 
 export default function UtilisateursPage() {
   const { t } = useTranslation();
+  const { user: me } = useAuth();
   const { push } = useToasts();
   const qc = useQueryClient();
 
@@ -224,6 +226,9 @@ export default function UtilisateursPage() {
     onSuccess: () => { invalidate(); setEditUser(null); push({ kind: "ok", title: t("users.savedToast"), msg: "" }); },
     onError: (e: unknown) => push({ kind: "error", title: t("common.failure"), msg: e instanceof Error ? e.message : t("common.error") }),
   });
+  // JP 29/12 (contrat Organisation Yaoundé §4.4) — posé par un tiers sur un compte à identifiant, le mot de passe est
+  // PROVISOIRE ; sans identifiant (CMFIPraise) il reste définitif. Dans les deux cas les sessions se ferment.
+  const pwHintKey = pwUser?.id === me?.id ? "users.pwHintSelf" : pwUser?.username ? "users.pwHint" : "users.pwHintNoUsername";
   const pwM = useMutation({
     mutationFn: () => setUserPassword(pwUser!.id, pw),
     onSuccess: () => { setPwUser(null); setPw(""); push({ kind: "ok", title: t("users.pwToast"), msg: "" }); },
@@ -924,7 +929,7 @@ export default function UtilisateursPage() {
       <Modal open={!!pwUser} onClose={() => setPwUser(null)} title={t("users.pwTitle")} sub={pwUser?.fullName}
         footer={<><Button variant="ghost" onClick={() => setPwUser(null)}>{t("common.cancel")}</Button>
           <Button variant="primary" disabled={pw.length < 6 || pwM.isPending} onClick={() => pwM.mutate()}>{pwM.isPending ? t("common.loading") : t("common.save")}</Button></>}>
-        <Field label={t("users.newPassword")} hint={t("users.pwHint")}>
+        <Field label={t("users.newPassword")} hint={t(pwHintKey)}>
           <Input type="text" value={pw} onChange={(e) => setPw(e.target.value)} />
         </Field>
       </Modal>

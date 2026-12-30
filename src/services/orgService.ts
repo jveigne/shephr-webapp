@@ -51,6 +51,8 @@ export interface UnitRow {
   active: boolean;
   /** D-ETU-24 (JP 21/10) — langue de l'assemblée (défaut `FR`) : oriente son catalogue d'étude (D-ETU-26). */
   language: Language;
+  /** JP 29/12 — `active` = (statut ACTIVE). Absent d'un ancien backend. Lecture seule ici. */
+  status?: "ACTIVE" | "INACTIVE" | "FERMEE";
 }
 
 // ---- Lectures ----

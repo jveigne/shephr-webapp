@@ -39,3 +39,24 @@ export function updateContactSettings(payload: UpdateContactSettingsRequest): Pr
     body: JSON.stringify(payload),
   });
 }
+
+/**
+ * Interrupteur « Offres actives » (JP 29/12, contrat 02_Contrat_Organisation_Yaounde §3.1).
+ * Mirrors com.excellence.back.billing.AdminOffersSwitchController.OffersSwitchResponse.
+ */
+export interface OffersSwitch {
+  enabled: boolean;
+  /** Abonnements Stripe ACTIVE ou PAST_DUE : couper les offres ne les résilie PAS, ils restent débités. */
+  liveStripeSubscriptions: number;
+  /** Dernière modification des réglages de la plateforme (coordonnées comprises), pas de cet interrupteur seul. */
+  updatedAt: string | null;
+}
+
+export function fetchOffersSwitch(): Promise<OffersSwitch> {
+  return apiFetch<OffersSwitch>("/admin/platform/offers");
+}
+
+/** Effet immédiat pour toutes les applications, sans redéploiement. */
+export function updateOffersSwitch(enabled: boolean): Promise<OffersSwitch> {
+  return apiFetch<OffersSwitch>("/admin/platform/offers", { method: "PUT", body: JSON.stringify({ enabled }) });
+}

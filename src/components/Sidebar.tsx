@@ -20,6 +20,8 @@ const NAV: NavSection[] = [
       // Lot T2 (JP 14/09) — trésoriers du module Dons : une FONCTION posée sur un nœud de l'arbre,
       // pas un rang — à côté des Utilisateurs, dont elle complète le rôle.
       { id: "tresoriers", labelKey: "nav.treasurers", icon: "Donation", path: "/tresoriers" },
+      // JP 29/12 — administrateurs de ville et d'équipe : une délégation, ni un rôle ni un titre.
+      { id: "administrateurs", labelKey: "nav.cityAdmins", icon: "Shield", path: "/administrateurs" },
     ],
   },
   {
