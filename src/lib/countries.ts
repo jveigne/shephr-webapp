@@ -1,3 +1,5 @@
+import type { AppLang } from "@/i18n";
+
 // Référentiel canonique des pays (ISO 3166-1 alpha-2) pour imposer le choix
 // à la création d'un pays dans le back-office : pas de faute de frappe sur le nom,
 // code et devise pré-renseignés. `cont` mappe vers le ContinentCode du backend.
@@ -222,5 +224,39 @@ export const COUNTRIES: CountryRef[] = [
   { code: "VU", fr: "Vanuatu", en: "Vanuatu", cur: "VUV", cont: "OCEANIE" },
 ];
 
-/** Pays triés par nom FR (pour les listes déroulantes). */
-export const COUNTRIES_FR_SORTED: CountryRef[] = [...COUNTRIES].sort((a, b) => a.fr.localeCompare(b.fr, "fr"));
+/** Pays triés dans la langue affichée (RG-RHO-34) — la valeur enregistrée reste `fr` + `en` + `code`. */
+export function countriesSorted(lang: AppLang): CountryRef[] {
+  return [...COUNTRIES].sort((a, b) => a[lang].localeCompare(b[lang], lang, { sensitivity: "base" }));
+}
+
+/**
+ * Nom d'un pays (ou d'un continent) dans la langue de l'interface — RG-RHO-33. En français : `name`.
+ * En anglais : `nameEn`, sinon le nom du référentiel (par `code`, à défaut par nom français EXACT),
+ * sinon `name` tel quel (nom personnalisé, absent du référentiel). Un `nameEn` égal au nom français
+ * n'est pas une traduction : l'ancienne page Pays du web le recopiait quand le champ restait vide.
+ */
+export function countryDisplayName(
+  c: { name: string; nameEn?: string | null; code?: string | null }, lang: AppLang,
+): string {
+  if (lang !== "en") return c.name;
+  const nameEn = c.nameEn?.trim();
+  const byName = COUNTRIES.find((x) => x.fr === c.name.trim())?.en;
+  if (nameEn) return nameEn === c.name.trim() ? byName ?? nameEn : nameEn;
+  return (c.code ? COUNTRIES.find((x) => x.code === c.code)?.en : undefined) ?? byName ?? c.name;
+}
+
+/** Mêmes lignes, `name` dans la langue affichée, triées dans cette langue — pour une liste déroulante. */
+export function countryOptions<T extends { name: string; nameEn?: string | null; code?: string | null }>(
+  rows: readonly T[], lang: AppLang,
+): T[] {
+  return rows
+    .map((r) => ({ ...r, name: countryDisplayName(r, lang) }))
+    .sort((a, b) => a.name.localeCompare(b.name, lang, { sensitivity: "base" }));
+}
+
+/** Nom à ENREGISTRER pour un pays saisi à la main en anglais : « United Kingdom » → « Royaume-Uni ». */
+export function storedCountryName(typed: string, lang: AppLang): string {
+  const name = typed.trim();
+  if (lang !== "en") return name;
+  return COUNTRIES.find((c) => c.en.toLowerCase() === name.toLowerCase())?.fr ?? name;
+}

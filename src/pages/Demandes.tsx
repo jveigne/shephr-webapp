@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Icons } from "@/components/icons";
 import { Badge, Button, Field, Modal, Table, TopBar } from "@/components/primitives";
 import { useToasts } from "@/context/ToastContext";
+import { countryDisplayName } from "@/lib/countries";
 import {
   approveJoinRequest, fetchPendingJoinRequests, rejectJoinRequest,
   type JoinRequestResponse,
@@ -33,7 +34,8 @@ export default function DemandesPage() {
   const { t, i18n } = useTranslation();
   const { push } = useToasts();
   const qc = useQueryClient();
-  const dateLocale = (i18n.resolvedLanguage || i18n.language) === "en" ? "en-GB" : "fr-FR";
+  const lang = (i18n.resolvedLanguage || i18n.language) === "en" ? "en" : "fr";
+  const dateLocale = lang === "en" ? "en-GB" : "fr-FR";
 
   const [rejecting, setRejecting] = useState<StructureRequestResponse | null>(null);
   const [reason, setReason] = useState("");
@@ -112,7 +114,7 @@ export default function DemandesPage() {
       label: t("requests.colParent"),
       render: (r: StructureRequestResponse) => (
         <span style={{ color: "var(--ink-600)" }}>
-          {r.parentName ?? "—"}
+          {r.type === "REGION" && r.parentName ? countryDisplayName({ name: r.parentName }, lang) : r.parentName ?? "—"}
           {r.parentPending && (
             <span style={{ marginLeft: 6 }}>
               <Badge tone="gray">{t("requests.parentPendingBadge")}</Badge>

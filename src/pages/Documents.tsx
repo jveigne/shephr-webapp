@@ -7,6 +7,8 @@ import { ScopeTreePicker, type ScopeValue } from "@/components/ScopeTreePicker";
 import { FolderEntry, FolderTreeList, FolderTreePicker } from "@/components/FolderTree";
 import { DocumentMailModal } from "@/components/DocumentMailModal";
 import { buildFolderIndex, folderPath, folderPathLabel, moveBlock, subtreeIds, useFolderLabel, type FolderIndex, type FolderNode } from "@/lib/documentFolders";
+import { appLang } from "@/i18n";
+import { countryDisplayName } from "@/lib/countries";
 import { useMinistryTree } from "@/hooks/useMinistryTree";
 import { flattenTree } from "@/lib/orgTree";
 import { useToasts } from "@/context/ToastContext";
@@ -309,7 +311,9 @@ export default function DocumentsPage() {
     return d.categoryName ? folderLabel({ name: d.categoryName, nameEn: d.categoryNameEn }) : t("common.dash");
   };
   const scopeLabel = (level: DocumentScopeLevel, name: string | null) =>
-    level === "MINISTRY" ? t("documents.scopeWholeMinistry") : name ?? t("common.dash");
+    level === "MINISTRY" ? t("documents.scopeWholeMinistry")
+      : !name ? t("common.dash")
+      : level === "COUNTRY" ? countryDisplayName({ name }, appLang(i18n)) : name;
   const fmtDateTime = (iso: string | null) => {
     if (!iso) return t("common.dash");
     const d = new Date(iso);

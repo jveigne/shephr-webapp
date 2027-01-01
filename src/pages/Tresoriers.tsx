@@ -7,6 +7,8 @@ import { Icons } from "@/components/icons";
 import { ScopeTreePicker, type ScopeValue } from "@/components/ScopeTreePicker";
 import { RemoteUserCombobox, type UserRef } from "@/components/UserCombobox";
 import { useToasts } from "@/context/ToastContext";
+import { appLang, type AppLang } from "@/i18n";
+import { countryDisplayName } from "@/lib/countries";
 import { useMinistryTree } from "@/hooks/useMinistryTree";
 import { useDebounced } from "@/hooks/useDebounced";
 import { apiErrorCode } from "@/services/api";
@@ -60,8 +62,13 @@ function nodesInOrgTree(root: TreeNode | null): Set<string> {
   return ids;
 }
 
+/** Nom du lieu ; une nation s'affiche dans la langue de l'interface (RG-RHO-33). */
+const placeName = (a: TreasurerAssignmentResponse, lang: AppLang): string =>
+  a.nodeType === "NATION" ? countryDisplayName({ name: a.nodeName }, lang) : a.nodeName;
+
 export default function TresoriersPage() {
   const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const dateLocale = (i18n.resolvedLanguage || i18n.language) === "en" ? "en-GB" : "fr-FR";
   const qc = useQueryClient();
   const { push } = useToasts();
@@ -91,7 +98,8 @@ export default function TresoriersPage() {
       .filter((a) => !q
         || (a.userFullName ?? "").toLowerCase().includes(q)
         || (a.userUsername ?? "").toLowerCase().includes(q)
-        || a.nodeName.toLowerCase().includes(q))
+        || a.nodeName.toLowerCase().includes(q)
+        || placeName(a, "en").toLowerCase().includes(q))
       .map((a) => ({ ...a, _key: a.id }));
   }, [treasurersQ.data, ministryId, debouncedSearch]);
 
@@ -108,7 +116,7 @@ export default function TresoriersPage() {
       push({
         kind: "ok",
         title: t("treasurers.revokedToast"),
-        msg: t("treasurers.revokedToastMsg", { person: a.userFullName ?? t("treasurers.deletedAccount"), node: a.nodeName }),
+        msg: t("treasurers.revokedToastMsg", { person: a.userFullName ?? t("treasurers.deletedAccount"), node: placeName(a, lang) }),
       });
     },
     onError: (e: unknown) => push({ kind: "error", title: t("treasurers.revokeFailToast"), msg: errMsg(t, e) }),
@@ -129,7 +137,7 @@ export default function TresoriersPage() {
       label: t("treasurers.colScale"),
       render: (a: TreasurerAssignmentResponse) => <Badge tone={TYPE_TONE[a.nodeType] ?? "gray"}>{t(`treasurers.nodeType.${a.nodeType}`)}</Badge>,
     },
-    { label: t("treasurers.colNode"), render: (a: TreasurerAssignmentResponse) => <span style={{ fontWeight: 500 }}>{a.nodeName}</span> },
+    { label: t("treasurers.colNode"), render: (a: TreasurerAssignmentResponse) => <span style={{ fontWeight: 500 }}>{placeName(a, lang)}</span> },
     { label: t("treasurers.colAssignedBy"), render: (a: TreasurerAssignmentResponse) => <span style={{ color: "var(--ink-600)" }}>{a.createdByName ?? "—"}</span> },
     { label: t("treasurers.colAssignedAt"), render: (a: TreasurerAssignmentResponse) => <span style={{ color: "var(--ink-500)" }}>{fmtDate(a.createdAt, dateLocale)}</span> },
     {
@@ -216,7 +224,7 @@ export default function TresoriersPage() {
         open={!!revoking}
         onClose={() => !revokeM.isPending && setRevoking(null)}
         title={t("treasurers.revokeTitle")}
-        sub={revoking ? `${revoking.userFullName ?? unknown} · ${t(`treasurers.nodeType.${revoking.nodeType}`)} ${revoking.nodeName}` : undefined}
+        sub={revoking ? `${revoking.userFullName ?? unknown} · ${t(`treasurers.nodeType.${revoking.nodeType}`)} ${placeName(revoking, lang)}` : undefined}
         footer={
           <>
             <Button variant="ghost" disabled={revokeM.isPending} onClick={() => setRevoking(null)}>{t("common.cancel")}</Button>
@@ -246,7 +254,8 @@ function AssignTreasurerModal({
   existing: TreasurerAssignmentResponse[];
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const qc = useQueryClient();
   const { push } = useToasts();
   const { tree } = useMinistryTree(ministryId, ministryName);
@@ -284,7 +293,7 @@ function AssignTreasurerModal({
       push({
         kind: "ok",
         title: t("treasurers.assignedToast"),
-        msg: t("treasurers.assignedToastMsg", { person: a.userFullName ?? user?.fullName ?? "", node: a.nodeName }),
+        msg: t("treasurers.assignedToastMsg", { person: a.userFullName ?? user?.fullName ?? "", node: placeName(a, lang) }),
       });
       onClose();
     },

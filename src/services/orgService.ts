@@ -27,6 +27,11 @@ export interface CountryRow {
   nameEn: string;
   defaultCurrency: string;
   active: boolean;
+  /** Gift Aid (JP 30/12, contrat 30_12_2026/02 §5.1) — absents d'un ancien backend. */
+  giftAidEnabled?: boolean;
+  giftAidCharityName?: string | null;
+  /** Renvoyée à un superAdmin seulement. */
+  giftAidHmrcReference?: string | null;
 }
 export interface ZoneRow {
   id: string;
@@ -125,9 +130,15 @@ export function createUnit(body: {
 }
 
 // ---- Modifications ----
+/** Réglages Gift Aid d'un pays (SUPER_ADMIN) : absent = inchangé, `""` = effacé. */
+export interface GiftAidSettings {
+  giftAidEnabled: boolean;
+  giftAidCharityName: string;
+  giftAidHmrcReference: string;
+}
 export function updateCountry(id: string, body: Partial<{
   continentId: string; name: string; nameEn: string; defaultCurrency: string; active: boolean;
-}>): Promise<CountryRow> {
+} & GiftAidSettings>): Promise<CountryRow> {
   return apiFetch<CountryRow>(`/api/org/admin/countries/${id}`, { method: "PATCH", body: JSON.stringify(body) });
 }
 export function updateZone(id: string, body: Partial<{ name: string; description: string; active: boolean }>): Promise<ZoneRow> {

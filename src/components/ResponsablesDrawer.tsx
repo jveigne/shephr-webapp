@@ -4,6 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Badge, Button, Drawer, Field, Input, Modal, Select } from "./primitives";
 import { RemoteSupervisorSelect, RemoteUserCombobox, type UserRef } from "./UserCombobox";
 import { Icons } from "./icons";
+import { appLang } from "@/i18n";
+import { countryOptions } from "@/lib/countries";
 import { useToasts } from "@/context/ToastContext";
 import { invitationLink } from "@/services/ministryService";
 import type { NodeLevel, TreeNode } from "@/lib/orgTree";
@@ -18,7 +20,7 @@ import {
 const LEVELS: NodeLevel[] = ["UNIT", "LOCALITY", "ZONE", "COUNTRY", "MINISTRY"];
 
 export interface StructureOrg {
-  countries: { id: string; name: string; code: string }[];
+  countries: { id: string; name: string; nameEn?: string | null; code: string }[];
   zones: { id: string; name: string }[];
   localities: { id: string; name: string }[];
   units: { id: string; name: string }[];
@@ -38,7 +40,8 @@ export function ResponsablesDrawer({
   org?: StructureOrg;
   onClose: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const { push } = useToasts();
   const qc = useQueryClient();
 
@@ -82,9 +85,9 @@ export function ResponsablesDrawer({
     if (editLevel === "UNIT") return org?.units ?? [];
     if (editLevel === "LOCALITY") return org?.localities ?? [];
     if (editLevel === "ZONE") return org?.zones ?? [];
-    if (editLevel === "COUNTRY") return (org?.countries ?? []).map((c) => ({ id: c.id, name: `${c.name} (${c.code})` }));
+    if (editLevel === "COUNTRY") return countryOptions(org?.countries ?? [], lang).map((c) => ({ id: c.id, name: `${c.name} (${c.code})` }));
     return [];
-  }, [editLevel, org]);
+  }, [editLevel, org, lang]);
 
   // Déjà responsables de ce nœud : retirés des résultats de recherche à l'affectation.
   const responsableIds = useMemo(() => responsables.map((u) => u.id), [responsables]);

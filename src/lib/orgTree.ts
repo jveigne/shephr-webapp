@@ -1,3 +1,6 @@
+import type { AppLang } from "@/i18n";
+import { countryDisplayName } from "./countries";
+
 // Reconstruction de l'arbre organisationnel d'un ministère côté front,
 // partagé par la page Abonnements (couverture des modules) et la page Structure (CRUD).
 
@@ -16,7 +19,7 @@ export interface TreeNode {
 }
 
 export interface OrgData {
-  countries: Array<{ id: string; name: string; code: string; [k: string]: any }>;
+  countries: Array<{ id: string; name: string; nameEn?: string | null; code: string; [k: string]: any }>;
   zones: Array<{ id: string; name: string; countryId: string; [k: string]: any }>;
   localities: Array<{ id: string; name: string; zoneId: string | null; [k: string]: any }>;
   units: Array<{ id: string; name: string; localityId: string | null; [k: string]: any }>;
@@ -26,7 +29,7 @@ export interface OrgData {
 export const byNameFr = <T extends { name: string }>(a: T, b: T) =>
   a.name.localeCompare(b.name, "fr", { sensitivity: "base" });
 
-export function buildTree(org: OrgData, ministryId: string, ministryName: string): TreeNode {
+export function buildTree(org: OrgData, ministryId: string, ministryName: string, lang: AppLang): TreeNode {
   const unitNode = (u: OrgData["units"][number]): TreeNode => ({ id: u.id, level: "UNIT", name: u.name, data: u, children: [] });
   const localityNode = (l: OrgData["localities"][number]): TreeNode => ({
     id: l.id, level: "LOCALITY", name: l.name, data: l,
@@ -37,7 +40,7 @@ export function buildTree(org: OrgData, ministryId: string, ministryName: string
     children: org.localities.filter((l) => l.zoneId === z.id).map(localityNode).sort(byNameFr),
   });
   const countryNode = (c: OrgData["countries"][number]): TreeNode => ({
-    id: c.id, level: "COUNTRY", name: `${c.name} (${c.code})`, data: c,
+    id: c.id, level: "COUNTRY", name: `${countryDisplayName(c, lang)} (${c.code})`, data: c,
     children: org.zones.filter((z) => z.countryId === c.id).map(zoneNode).sort(byNameFr),
   });
   const root: TreeNode = { id: ministryId, level: "MINISTRY", name: ministryName, children: [] };

@@ -5,6 +5,7 @@ import { Trans, useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Icons } from "@/components/icons";
 import { Badge, Button, Checkbox, Drawer, Field, IconButton, Input, Modal, Select, Toggle, TopBar } from "@/components/primitives";
+import { appLang } from "@/i18n";
 import { useToasts } from "@/context/ToastContext";
 import { apiErrorCode } from "@/services/api";
 import { buildTree, type TreeNode } from "@/lib/orgTree";
@@ -125,6 +126,7 @@ export default function AbonnementsPage() {
   const { push } = useToasts();
   const qc = useQueryClient();
   const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const dateLocale = (i18n.resolvedLanguage || i18n.language) === "en" ? "en-GB" : "fr-FR";
 
   // D-ABO-15 (JP 23/10) — `?ministryId=` : ouverte depuis la fiche d'un abonnement payant
@@ -163,8 +165,8 @@ export default function AbonnementsPage() {
 
   const tree = useMemo(() => {
     if (!orgQ.data || !ministryId) return null;
-    return buildTree(orgQ.data, ministryId, ministryName);
-  }, [orgQ.data, ministryId, ministryName]);
+    return buildTree(orgQ.data, ministryId, ministryName, lang);
+  }, [orgQ.data, ministryId, ministryName, lang]);
 
   const coverage = useMemo(() => {
     if (!tree) return new Map<string, NodeCov>();

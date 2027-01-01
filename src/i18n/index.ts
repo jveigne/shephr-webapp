@@ -12,6 +12,11 @@ function initialLang(): AppLang {
   return stored === "en" ? "en" : "fr";
 }
 
+/** Langue de l'interface, à lire depuis l'instance rendue par `useTranslation()` (re-rendu au changement). */
+export function appLang(i: { resolvedLanguage?: string; language: string }): AppLang {
+  return (i.resolvedLanguage || i.language) === "en" ? "en" : "fr";
+}
+
 /** Maps a backend language code ('FR' | 'EN') to an app language. */
 export function mapBackendLang(code?: string | null): AppLang | null {
   if (!code) return null;

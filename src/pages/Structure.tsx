@@ -2,10 +2,11 @@ import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { Icons } from "@/components/icons";
-import { Badge, Button, Field, IconButton, Input, Modal, Select, TopBar } from "@/components/primitives";
+import { Badge, Button, Field, IconButton, Input, Modal, Select, Toggle, TopBar } from "@/components/primitives";
+import { appLang } from "@/i18n";
 import { useToasts } from "@/context/ToastContext";
 import { buildTree, byNameFr, type NodeLevel, type TreeNode } from "@/lib/orgTree";
-import { COUNTRIES_FR_SORTED } from "@/lib/countries";
+import { COUNTRIES, countriesSorted, countryDisplayName, countryOptions, storedCountryName } from "@/lib/countries";
 import { canHaveResponsables } from "@/lib/responsables";
 import { ResponsablesDrawer } from "@/components/ResponsablesDrawer";
 import { apiErrorCode } from "@/services/api";
@@ -16,7 +17,7 @@ import {
   deleteCountry, deleteLocality, deleteUnit, deleteZone,
   fetchMinistryStructure, listContinents, listNationNodes,
   updateCountry, updateLocality, updateNodeRegionLabel, updateUnit, updateZone,
-  LANGUAGES, type Language, type RegionLabel,
+  LANGUAGES, type CountryRow, type GiftAidSettings, type Language, type RegionLabel,
 } from "@/services/orgService";
 
 /** Compteurs absents (chargement) : constante partagée, pour ne pas re-rendre l'arbre à vide. */
@@ -43,15 +44,39 @@ interface FormValues {
   regionLabel: RegionLabel;
   /** D-ETU-24 (JP 21/10) — langue d'une assemblée (UNIT seulement), défaut `FR`. */
   language: Language;
+  /** Gift Aid (JP 30/12) — nation en modification seulement. */
+  giftAidEnabled: boolean;
+  giftAidCharityName: string;
+  giftAidHmrcReference: string;
 }
 const EMPTY_VALUES: FormValues = {
   continentId: "", code: "", name: "", nameEn: "", defaultCurrency: "", description: "", country: "", regionLabel: "REGION", language: "FR",
+  giftAidEnabled: false, giftAidCharityName: "", giftAidHmrcReference: "",
 };
+
+/**
+ * Réglages Gift Aid CHANGÉS dans la fenêtre d'une nation. Les autres ne partent pas (absent = inchangé côté
+ * serveur) : modifier la devise ne doit pas réécrire un nom d'organisme corrigé entre-temps.
+ */
+function giftAidPatch(v: FormValues, saved: Partial<CountryRow>): Partial<GiftAidSettings> {
+  const patch: Partial<GiftAidSettings> = {};
+  const name = v.giftAidCharityName.trim();
+  const reference = v.giftAidHmrcReference.trim();
+  if (v.giftAidEnabled !== !!saved.giftAidEnabled) patch.giftAidEnabled = v.giftAidEnabled;
+  if (name !== (saved.giftAidCharityName ?? "")) patch.giftAidCharityName = name;
+  if (reference !== (saved.giftAidHmrcReference ?? "")) patch.giftAidHmrcReference = reference;
+  return patch;
+}
+
+/** Gift Aid activé sans nom d'organisme : la déclaration n'est proposée à personne (RG-RHO-17). */
+const giftAidNameMissing = (c: Partial<CountryRow> | undefined): boolean =>
+  !!c?.giftAidEnabled && !c.giftAidCharityName?.trim();
 
 export default function StructurePage() {
   const { push } = useToasts();
   const qc = useQueryClient();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
 
   const [ministryId, setMinistryId] = useState("");
   const [editing, setEditing] = useState<Editing | null>(null);
@@ -87,7 +112,8 @@ export default function StructurePage() {
   const respCounts = countsQ.data ?? NO_COUNTS;
 
   const ministries = useMemo(() => [...(ministriesQ.data ?? [])].sort(byNameFr), [ministriesQ.data]);
-  const continents = useMemo(() => [...(continentsQ.data ?? [])].sort(byNameFr), [continentsQ.data]);
+  const continents = useMemo(() => countryOptions(continentsQ.data ?? [], lang), [continentsQ.data, lang]);
+  const countryRefs = useMemo(() => countriesSorted(lang), [lang]);
 
   const ministryName = useMemo(
     () => (ministriesQ.data ?? []).find((m) => m.id === ministryId)?.name ?? "—",
@@ -96,8 +122,14 @@ export default function StructurePage() {
 
   const tree = useMemo(() => {
     if (!structureQ.data || !ministryId) return null;
-    return buildTree(structureQ.data, ministryId, ministryName);
-  }, [structureQ.data, ministryId, ministryName]);
+    return buildTree(structureQ.data, ministryId, ministryName, lang);
+  }, [structureQ.data, ministryId, ministryName, lang]);
+
+  /** Niveau 2 : « État » si la nation l'a choisi, sinon le libellé par défaut. */
+  const levelName = (level: NodeLevel, countryId?: string) =>
+    level === "ZONE" && countryId && regionLabelByCountry.get(countryId) === "STATE"
+      ? t("structure.regionLabelState")
+      : t(`subscriptions.level.${level}`);
 
   const continentIdByCode = useMemo(() => {
     const m = new Map<string, string>();
@@ -107,7 +139,7 @@ export default function StructurePage() {
 
   // Sélection d'un pays dans le référentiel → préremplit code / noms / devise / continent.
   const pickCountry = (code: string) => {
-    const c = COUNTRIES_FR_SORTED.find((x) => x.code === code);
+    const c = COUNTRIES.find((x) => x.code === code);
     if (!c) { setValues((v) => ({ ...v, code: "" })); return; }
     setValues((v) => ({
       ...v,
@@ -137,9 +169,12 @@ export default function StructurePage() {
       nameEn: d.nameEn ?? "",
       defaultCurrency: d.defaultCurrency ?? "",
       description: d.description ?? "",
-      country: d.country ?? "",
+      country: d.country ? countryDisplayName({ name: d.country }, lang) : "",
       regionLabel: regionLabelByCountry.get(node.id) ?? "REGION",
       language: d.language ?? "FR",
+      giftAidEnabled: !!d.giftAidEnabled,
+      giftAidCharityName: d.giftAidCharityName ?? "",
+      giftAidHmrcReference: d.giftAidHmrcReference ?? "",
     });
     setEditing({ mode: "edit", level: node.level, node });
   };
@@ -161,7 +196,7 @@ export default function StructurePage() {
             return createZone({ countryId: parent.id, name: v.name.trim(), description: v.description.trim() || undefined });
           case "LOCALITY":
             // Chantier B : la Ville s'insère directement sous la Région (teams dissoutes).
-            return createLocality({ ministryId, zoneId: parent.id, name: v.name.trim(), country: v.country.trim() || undefined });
+            return createLocality({ ministryId, zoneId: parent.id, name: v.name.trim(), country: storedCountryName(v.country, lang) || undefined });
           case "UNIT":
             return createUnit({ ministryId, localityId: parent.id, name: v.name.trim(), language: v.language });
         }
@@ -169,14 +204,18 @@ export default function StructurePage() {
         const id = editing.node.id;
         switch (editing.level) {
           case "COUNTRY": {
-            const updated = await updateCountry(id, { continentId: v.continentId, name: v.name.trim(), nameEn: v.nameEn.trim(), defaultCurrency: v.defaultCurrency.trim() });
+            const updated = await updateCountry(id, { continentId: v.continentId, name: v.name.trim(), nameEn: v.nameEn.trim(), defaultCurrency: v.defaultCurrency.trim(), ...giftAidPatch(v, editing.node.data ?? {}) });
             await updateNodeRegionLabel(id, v.regionLabel).catch(() => undefined);
             return updated;
           }
           case "ZONE":
             return updateZone(id, { name: v.name.trim(), description: v.description.trim() });
-          case "LOCALITY":
-            return updateLocality(id, { name: v.name.trim(), country: v.country.trim() });
+          case "LOCALITY": {
+            // Champ non touché : la valeur enregistrée repart telle quelle.
+            const saved: string = editing.node.data?.country ?? "";
+            const untouched = v.country === (saved ? countryDisplayName({ name: saved }, lang) : "");
+            return updateLocality(id, { name: v.name.trim(), country: untouched ? saved : storedCountryName(v.country, lang) });
+          }
           case "UNIT":
             return updateUnit(id, { name: v.name.trim(), language: v.language });
         }
@@ -249,7 +288,7 @@ export default function StructurePage() {
             <div style={{ padding: 24, color: "var(--ink-500)" }}>{t("structure.loading")}</div>
           ) : tree ? (
             <div style={{ padding: "8px 4px" }}>
-              <StructureRow node={tree} depth={0} counts={respCounts} onAdd={openAdd} onEdit={openEdit} onDelete={openDelete} onResponsables={setResponsablesNode} t={t} />
+              <StructureRow node={tree} depth={0} counts={respCounts} onAdd={openAdd} onEdit={openEdit} onDelete={openDelete} onResponsables={setResponsablesNode} levelName={levelName} t={t} />
             </div>
           ) : null}
         </div>
@@ -266,7 +305,7 @@ export default function StructurePage() {
       <Modal
         open={!!editing}
         onClose={closeForm}
-        title={editing ? (editing.mode === "add" ? t("structure.addTitle", { level: t(`subscriptions.level.${editing.level}`) }) : t("structure.editTitle", { level: t(`subscriptions.level.${editing.level}`) })) : ""}
+        title={editing ? (editing.mode === "add" ? t("structure.addTitle", { level: levelName(editing.level, editing.parent.id) }) : t("structure.editTitle", { level: levelName(editing.level, editing.node.data?.countryId) })) : ""}
         sub={editing?.mode === "add" ? t("structure.underNode", { name: editing.parent.name }) : undefined}
         footer={
           <>
@@ -284,7 +323,7 @@ export default function StructurePage() {
                 <Field label={t("structure.countrySelect")} hint={editing.mode === "edit" ? t("structure.codeLocked") : undefined}>
                   <Select value={values.code} onChange={(e) => pickCountry(e.target.value)}>
                     <option value="">{t("subscriptions.chooseOption")}</option>
-                    {COUNTRIES_FR_SORTED.map((c) => <option key={c.code} value={c.code}>{c.fr}</option>)}
+                    {countryRefs.map((c) => <option key={c.code} value={c.code}>{c[lang]}</option>)}
                   </Select>
                 </Field>
                 {values.code && (
@@ -306,6 +345,14 @@ export default function StructurePage() {
                     <option value="STATE">{t("structure.regionLabelState")}</option>
                   </Select>
                 </Field>
+                {editing.mode === "edit" && editing.node.data?.giftAidEnabled !== undefined && (
+                  <GiftAidSection
+                    values={values}
+                    savedName={editing.node.data.giftAidCharityName ?? ""}
+                    onChange={(patch) => setValues((v) => ({ ...v, ...patch }))}
+                    t={t}
+                  />
+                )}
               </>
             )}
 
@@ -353,7 +400,7 @@ export default function StructurePage() {
         open={!!deleting}
         onClose={closeDelete}
         title={t("structure.deleteTitle")}
-        sub={deleting ? `${t(`subscriptions.level.${deleting.level}`)} · ${deleting.name}` : undefined}
+        sub={deleting ? `${levelName(deleting.level, deleting.data?.countryId)} · ${deleting.name}` : undefined}
         footer={
           <>
             <Button variant="ghost" onClick={closeDelete}>{t("common.cancel")}</Button>
@@ -382,8 +429,52 @@ export default function StructurePage() {
   );
 }
 
+/** Réglages Gift Aid d'une nation (contrat 30_12_2026/02 §8.5). La route est réservée au superAdmin. */
+function GiftAidSection({
+  values, savedName, onChange, t,
+}: {
+  values: GiftAidSettings;
+  /** Nom enregistré : les accords déjà donnés ne valent que pour lui (RG-RHO-19). */
+  savedName: string;
+  onChange: (patch: Partial<GiftAidSettings>) => void;
+  t: (k: string) => string;
+}) {
+  const name = values.giftAidCharityName.trim();
+  const showFields = values.giftAidEnabled || !!name || !!values.giftAidHmrcReference.trim() || !!savedName;
+  const alert = (text: string) => (
+    <div role="status" style={{ display: "flex", gap: 6, alignItems: "flex-start", color: "var(--warn)", fontSize: 13 }}>
+      <Icons.Warning size={16} /> <span>{text}</span>
+    </div>
+  );
+  return (
+    <div style={{ borderTop: "1px solid var(--line,#eee)", paddingTop: 14, display: "flex", flexDirection: "column", gap: 12 }}>
+      <div style={{ fontWeight: 600 }}>{t("structure.giftAid.section")}</div>
+      <Field hint={t("structure.giftAid.hint")}>
+        <Toggle
+          checked={values.giftAidEnabled}
+          onChange={(on) => onChange({ giftAidEnabled: on })}
+          label={t("structure.giftAid.enabled")}
+        />
+      </Field>
+      {showFields && (
+        <>
+          <Field label={t("structure.giftAid.charityName")}>
+            <Input value={values.giftAidCharityName} maxLength={160} onChange={(e) => onChange({ giftAidCharityName: e.target.value })} />
+          </Field>
+          {values.giftAidEnabled && !name && alert(t("structure.giftAid.nameMissing"))}
+          {!!savedName && !!name && name !== savedName && alert(t("structure.giftAid.nameChanged"))}
+          <Field label={t("structure.giftAid.hmrcReference")}>
+            <Input value={values.giftAidHmrcReference} maxLength={40} onChange={(e) => onChange({ giftAidHmrcReference: e.target.value })} />
+          </Field>
+          {values.giftAidEnabled && !values.giftAidHmrcReference.trim() && alert(t("structure.giftAid.referenceMissing"))}
+        </>
+      )}
+    </div>
+  );
+}
+
 function StructureRow({
-  node, depth, counts, onAdd, onEdit, onDelete, onResponsables, t,
+  node, depth, counts, onAdd, onEdit, onDelete, onResponsables, levelName, t,
 }: {
   node: TreeNode;
   depth: number;
@@ -393,6 +484,7 @@ function StructureRow({
   onEdit: (n: TreeNode) => void;
   onDelete: (n: TreeNode) => void;
   onResponsables: (n: TreeNode) => void;
+  levelName: (level: NodeLevel, countryId?: string) => string;
   t: (k: string, o?: any) => string;
 }) {
   const [open, setOpen] = useState(depth < 2);
@@ -409,9 +501,12 @@ function StructureRow({
           </span>
         ) : <span style={{ width: 18 }} />}
         <span style={{ fontSize: 11, textTransform: "uppercase", letterSpacing: 0.4, color: "var(--ink-400)", minWidth: 62 }}>
-          {t(`subscriptions.level.${node.level}`)}
+          {levelName(node.level, node.data?.countryId)}
         </span>
         <span style={{ fontWeight: isMinistry ? 600 : 500 }}>{node.name}</span>
+        {node.level === "COUNTRY" && giftAidNameMissing(node.data) && (
+          <span title={t("structure.giftAid.nameMissing")}><Badge tone="warn">{t("structure.giftAid.nameMissingShort")}</Badge></span>
+        )}
         {/* D-ETU-24 (JP 21/10) — langue de l'assemblée (absente d'un ancien backend : rien d'affiché). */}
         {node.level === "UNIT" && node.data?.language && (
           <Badge tone="gray">{node.data.language}</Badge>
@@ -430,7 +525,7 @@ function StructureRow({
           </button>
         )}
         {canAddChild && (
-          <IconButton icon={<Icons.Plus size={15} />} title={t("structure.addChild", { level: t(`subscriptions.level.${CHILD[node.level]}`) })} onClick={() => onAdd(node)} />
+          <IconButton icon={<Icons.Plus size={15} />} title={t("structure.addChild", { level: levelName(CHILD[node.level]!, node.id) })} onClick={() => onAdd(node)} />
         )}
         {!isMinistry && (
           <>
@@ -440,7 +535,7 @@ function StructureRow({
         )}
       </div>
       {open && hasChildren && node.children.map((c) => (
-        <StructureRow key={c.id} node={c} depth={depth + 1} counts={counts} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onResponsables={onResponsables} t={t} />
+        <StructureRow key={c.id} node={c} depth={depth + 1} counts={counts} onAdd={onAdd} onEdit={onEdit} onDelete={onDelete} onResponsables={onResponsables} levelName={levelName} t={t} />
       ))}
     </div>
   );

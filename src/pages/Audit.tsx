@@ -7,9 +7,12 @@ import {
   fetchMinistryStructure, listAssemblyChanges, listAssemblyHistory,
   type AssemblyChangeRow, type AssemblyCreationRow,
 } from "@/services/orgService";
+import { appLang } from "@/i18n";
+import { countryDisplayName, countryOptions } from "@/lib/countries";
 import { listMinistries, type MinistryResponse } from "@/services/ministryService";
 
-const ACTIONS = ["", "SUBSCRIPTION_CREATED", "SUBSCRIPTION_SUSPENDED", "MODULE_UPDATED", "OFFERS_SWITCHED", "ORG_DELEGATION_GRANTED", "ORG_DELEGATION_REVOKED"];
+const ACTIONS = ["", "SUBSCRIPTION_CREATED", "SUBSCRIPTION_SUSPENDED", "MODULE_UPDATED", "OFFERS_SWITCHED", "ORG_DELEGATION_GRANTED", "ORG_DELEGATION_REVOKED", "COUNTRY_GIFT_AID_UPDATED",
+  "DONATION_GUEST_RECORDED", "DONATION_GUEST_UPDATED", "DONATION_GUEST_DELETED", "GIFT_AID_GUEST_WITHDRAWN", "GIFT_AID_EXPORTED"];
 
 /** Palier C4 : 25 lignes par page, comme la liste des comptes — une page qui tient à l'écran. */
 const HISTORY_PAGE_SIZE = 25;
@@ -42,6 +45,7 @@ function Stat({ label, value }: { label: string; value: number }) {
 
 export default function AuditPage() {
   const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const dateLocale = (i18n.resolvedLanguage || i18n.language) === "en" ? "en-GB" : "fr-FR";
   const [action, setAction] = useState("");
   const [actorEmail, setActorEmail] = useState("");
@@ -80,6 +84,10 @@ export default function AuditPage() {
     queryFn: () => fetchMinistryStructure(histMinistryId),
   });
   const org = structureQ.data;
+
+  const countries = useMemo(() => countryOptions(org?.countries ?? [], lang), [org?.countries, lang]);
+  /** L'historique ne porte que le nom français de la nation, sans code. */
+  const nationLabel = (name: string | null) => (name ? countryDisplayName({ name }, lang) : null);
 
   // ---- Cascade nation → région → ville -------------------------------------------------------
   // Une région porte son `countryId`, une VILLE non (cf. `LocalityRow`) : sa nation se dérive de sa
@@ -151,7 +159,7 @@ export default function AuditPage() {
     { label: t("audit.colAssembly"), render: (r: AssemblyCreationRow) => <span style={{ fontWeight: 500 }}>{r.name}</span> },
     { label: t("audit.colCity"), render: (r: AssemblyCreationRow) => <span style={{ color: "var(--ink-600)" }}>{r.cityName ?? "—"}</span> },
     { label: t("audit.colRegion"), render: (r: AssemblyCreationRow) => <span style={{ color: "var(--ink-600)" }}>{r.regionName ?? "—"}</span> },
-    { label: t("audit.colNation"), render: (r: AssemblyCreationRow) => <span style={{ color: "var(--ink-600)" }}>{r.nationName ?? "—"}</span> },
+    { label: t("audit.colNation"), render: (r: AssemblyCreationRow) => <span style={{ color: "var(--ink-600)" }}>{nationLabel(r.nationName) ?? "—"}</span> },
     {
       label: t("audit.colCreatedBy"),
       // createdByName null = assemblée créée avant la migration org/18 : l'auteur n'a pas été tracé.
@@ -192,7 +200,7 @@ export default function AuditPage() {
       // Lieu de l'assemblée d'ARRIVÉE, figé au moment du déplacement.
       render: (r: AssemblyChangeRow) => (
         <span style={{ color: "var(--ink-500)" }}>
-          {[r.cityName, r.regionName, r.nationName].filter(Boolean).join(" · ") || "—"}
+          {[r.cityName, r.regionName, nationLabel(r.nationName)].filter(Boolean).join(" · ") || "—"}
         </span>
       ),
     },
@@ -278,7 +286,7 @@ export default function AuditPage() {
             <Field label={t("subscriptions.level.COUNTRY")}>
               <Select value={fCountry} onChange={(e) => { setFCountry(e.target.value); setFZone(""); setFCity(""); }}>
                 <option value="">{t("audit.allNations")}</option>
-                {(org?.countries ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </Select>
             </Field>
             <Field label={t("subscriptions.level.ZONE")}>

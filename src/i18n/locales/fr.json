@@ -907,7 +907,13 @@
       "MODULE_UPDATED": "Module mis à jour",
       "OFFERS_SWITCHED": "Offres activées ou coupées",
       "ORG_DELEGATION_GRANTED": "Administrateur nommé",
-      "ORG_DELEGATION_REVOKED": "Administrateur retiré"
+      "ORG_DELEGATION_REVOKED": "Administrateur retiré",
+      "COUNTRY_GIFT_AID_UPDATED": "Réglages Gift Aid modifiés",
+      "DONATION_GUEST_RECORDED": "Don d'invité enregistré",
+      "DONATION_GUEST_UPDATED": "Don d'invité corrigé",
+      "DONATION_GUEST_DELETED": "Don d'invité supprimé",
+      "GIFT_AID_GUEST_WITHDRAWN": "Gift Aid retiré d'un don d'invité",
+      "GIFT_AID_EXPORTED": "Liste Gift Aid exportée"
     }
   },
   "settings": {
@@ -1045,6 +1051,17 @@
     "status": {
       "INACTIVE": "Inactive",
       "FERMEE": "Fermée"
+    },
+    "giftAid": {
+      "section": "Gift Aid (Royaume-Uni)",
+      "enabled": "Proposer la déclaration Gift Aid",
+      "hint": "Texte fiscal britannique. À n'activer que pour un pays dont les dons relèvent d'un organisme reconnu par HMRC.",
+      "charityName": "Nom légal de l'organisme caritatif",
+      "hmrcReference": "Référence HMRC",
+      "nameMissing": "Nom de l'organisme manquant : la déclaration n'est pas proposée aux donateurs.",
+      "nameMissingShort": "Gift Aid : nom de l'organisme manquant",
+      "referenceMissing": "Référence HMRC manquante : elle sera nécessaire pour la réclamation.",
+      "nameChanged": "Les déclarations déjà acceptées ne valent que pour l'ancien nom. Les donateurs devront accepter à nouveau."
     }
   },
   "responsables": {

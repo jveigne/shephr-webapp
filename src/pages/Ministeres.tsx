@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { Icons } from "@/components/icons";
 import { Badge, Button, Field, Input, Modal, Select, Table, TopBar } from "@/components/primitives";
+import { appLang } from "@/i18n";
+import { countryDisplayName, countryOptions } from "@/lib/countries";
 import { useToasts } from "@/context/ToastContext";
 import {
   bootstrapMinistry,
@@ -11,6 +13,9 @@ import {
   type MinistryBootstrapResponse,
   type MinistryResponse,
 } from "@/services/ministryService";
+
+/** Pays proposés à la création (nom français : c'est la valeur enregistrée). */
+const MINISTRY_COUNTRIES = ["Royaume-Uni", "France", "Belgique", "Suisse", "Canada", "Cameroun"];
 
 const EMPTY_FORM = {
   ministryName: "",
@@ -32,6 +37,7 @@ export default function MinisteresPage() {
   const { push } = useToasts();
   const qc = useQueryClient();
   const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const dateLocale = (i18n.resolvedLanguage || i18n.language) === "en" ? "en-GB" : "fr-FR";
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -88,7 +94,7 @@ export default function MinisteresPage() {
       render: (r: MinistryResponse) => (
         <span style={{ color: "var(--ink-700)" }}>
           <Icons.Globe size={13} style={{ verticalAlign: -2, marginRight: 6, color: "var(--ink-400)" }} />
-          {r.country || "—"}
+          {r.country ? countryDisplayName({ name: r.country }, lang) : "—"}
         </span>
       ),
     },
@@ -149,12 +155,8 @@ export default function MinisteresPage() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
             <Field label={t("ministries.countryLabel")}>
               <Select value={form.ministryCountry} onChange={(e) => setForm({ ...form, ministryCountry: e.target.value })}>
-                <option>Royaume-Uni</option>
-                <option>France</option>
-                <option>Belgique</option>
-                <option>Suisse</option>
-                <option>Canada</option>
-                <option>Cameroun</option>
+                {countryOptions(MINISTRY_COUNTRIES.map((stored) => ({ stored, name: stored })), lang)
+                  .map((c) => <option key={c.stored} value={c.stored}>{c.name}</option>)}
               </Select>
             </Field>
             <Field label={t("ministries.currencyLabel")} hint={t("ministries.currencyHint")}>

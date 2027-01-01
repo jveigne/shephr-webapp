@@ -199,7 +199,7 @@ export function listUnits(ministryId: string): Promise<OrgEntityOption[]> {
 }
 
 // ---- Org hierarchy (avec IDs parents) — pour reconstruire l'arbre côté front ----
-export interface OrgCountryNode { id: string; name: string; code: string }
+export interface OrgCountryNode { id: string; name: string; nameEn: string | null; code: string }
 export interface OrgZoneNode { id: string; name: string; countryId: string }
 export interface OrgLocalityNode { id: string; name: string; zoneId: string | null; teamId: string | null }
 export interface OrgUnitNode { id: string; name: string; localityId: string | null; type: string }
@@ -213,7 +213,7 @@ export interface MinistryOrg {
 
 /** Charge toute la structure org d'un ministère (pays → zones → localités → unités). */
 export async function fetchMinistryOrg(ministryId: string): Promise<MinistryOrg> {
-  const countries = await apiFetch<Array<{ id: string; name: string; code: string }>>(
+  const countries = await apiFetch<Array<{ id: string; name: string; nameEn: string | null; code: string }>>(
     `/api/org/admin/countries?ministryId=${ministryId}`,
   );
   const zonesNested = await Promise.all(
@@ -237,7 +237,7 @@ export async function fetchMinistryOrg(ministryId: string): Promise<MinistryOrg>
     ),
   ]);
   return {
-    countries: countries.map((c) => ({ id: c.id, name: c.name, code: c.code })),
+    countries: countries.map((c) => ({ id: c.id, name: c.name, nameEn: c.nameEn, code: c.code })),
     zones: zones.map((z) => ({ id: z.id, name: z.name, countryId: z.countryId })),
     localities: localities.map((l) => ({ id: l.id, name: l.name, zoneId: l.zoneId, teamId: l.teamId })),
     units: units.map((u) => ({ id: u.id, name: u.name, localityId: u.localityId, type: u.type })),

@@ -8,6 +8,8 @@ import { EntityMultiPicker } from "@/components/EntityMultiPicker";
 import { isMultiAttachmentRole, needsHomeAssembly } from "@/lib/responsables";
 import { useAuth } from "@/context/AuthContext";
 import { useToasts } from "@/context/ToastContext";
+import { appLang } from "@/i18n";
+import { countryOptions } from "@/lib/countries";
 import { useDebounced } from "@/hooks/useDebounced";
 import { listMinistries, type MinistryResponse } from "@/services/ministryService";
 import { fetchMinistryStructure } from "@/services/orgService";
@@ -46,7 +48,8 @@ const ENTITY_REQUIRED_ROLES: ModuleRole[] = ["MEMBRE", "DIRIGEANT_UNITE", "DIRIG
 type UsersView = "all" | "unattached";
 
 export default function UtilisateursPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = appLang(i18n);
   const { user: me } = useAuth();
   const { push } = useToasts();
   const qc = useQueryClient();
@@ -176,7 +179,9 @@ export default function UtilisateursPage() {
   const unitName = useMemo(() => new Map((org?.units ?? []).map((u) => [u.id, u.name])), [org]);
   const zoneName = useMemo(() => new Map((org?.zones ?? []).map((z) => [z.id, z.name])), [org]);
   const cityName = useMemo(() => new Map((org?.localities ?? []).map((l) => [l.id, l.name])), [org]);
-  const countryName = useMemo(() => new Map((org?.countries ?? []).map((c) => [c.id, c.name])), [org]);
+  /** Nations dans la langue de l'interface (RG-RHO-33 / 34). */
+  const countries = useMemo(() => countryOptions(org?.countries ?? [], lang), [org, lang]);
+  const countryName = useMemo(() => new Map(countries.map((c) => [c.id, c.name])), [countries]);
 
   // Union home + set (multi-rattachements), home en tête.
   const unionIds = (home: string | null, set: string[] | undefined): string[] => {
@@ -290,7 +295,7 @@ export default function UtilisateursPage() {
     entityKind(r) === "unit" ? (org?.units ?? [])
     : entityKind(r) === "city" ? (org?.localities ?? [])
     : entityKind(r) === "zone" ? (org?.zones ?? [])
-    : entityKind(r) === "country" ? (org?.countries ?? [])
+    : entityKind(r) === "country" ? countries
     : [];
 
   const labelForKind = (r: ModuleRole) =>
@@ -606,7 +611,7 @@ export default function UtilisateursPage() {
                 <Select value={fCountry} disabled={!ministryId || searching}
                   onChange={(e) => { setFCountry(e.target.value); setFZone(""); setFUnit(""); }}>
                   <option value="">{t("users.all")}</option>
-                  {(org?.countries ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+                  {countries.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </Select>
               </Field>
               <Field label={t("subscriptions.level.ZONE")}>
